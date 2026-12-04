@@ -12,7 +12,7 @@ import Contact from './pages/Contact';
 import './App.css';
 
 function App() {
-  const [mode, setMode] = useState(() => localStorage.getItem('theme') || 'light');
+  const [mode, setMode] = useState(() => localStorage.getItem('theme') || 'dark');
 
   const theme = useMemo(() => createTheme({
     palette: {

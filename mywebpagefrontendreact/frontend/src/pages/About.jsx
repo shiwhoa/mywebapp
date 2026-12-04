@@ -20,7 +20,7 @@ export default function About() {
         </p>
       </div>
       <div className="about-image">
-        <img src="/images/shiva.jpg" alt="P. Shiva Kumar" />
+        <img src="/images/shiva.jpg" alt="P Shiva Kumar" />
       </div>
     </section>
   );

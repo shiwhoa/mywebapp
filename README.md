@@ -1,6 +1,6 @@
-# P. Shiva Kumar Portfolio
+# P Shiva Kumar Portfolio
 
-A responsive React portfolio for P. Shiva Kumar, built with Vite, React Router, MUI, and custom CSS.
+A responsive React portfolio for P Shiva Kumar, built with Vite, React Router, MUI, and custom CSS.
 
 ## Project Structure
 

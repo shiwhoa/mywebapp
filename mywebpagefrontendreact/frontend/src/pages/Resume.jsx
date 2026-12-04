@@ -5,7 +5,7 @@ export default function Resume() {
 
   return (
     <section className="resume-section">
-      <iframe src={resumeUrl} title="P. Shiva Kumar 2027 résumé" />
+      <iframe src={resumeUrl} title="P Shiva Kumar 2027 résumé" />
       <a className="download-link" href={resumeUrl} download>Download the 2027 résumé PDF</a>
     </section>
   );

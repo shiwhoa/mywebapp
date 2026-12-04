@@ -1,6 +1,6 @@
 # React Portfolio Frontend — v1.2.0
 
-A professional, responsive React portfolio for P. Shiva Kumar. Built with Vite, React Router, MUI, and custom CSS.
+A professional, responsive React portfolio for P Shiva Kumar. Built with Vite, React Router, MUI, and custom CSS.
 
 ## Development
 
