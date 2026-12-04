@@ -58,32 +58,14 @@ button, input, textarea { font: inherit; }
   backdrop-filter: blur(12px);
 }
 
-/* Gold engraved-capitals wordmark; bright gold on dark, deeper antique gold on light. */
-:root {
-  --brand-gold: linear-gradient(160deg, #B8913F 0%, #946B22 60%, #7A5518 100%);
-}
-
-[data-theme="dark"] {
-  --brand-gold: linear-gradient(160deg, #F3DEA0 0%, #D4AF61 50%, #B08736 100%);
-}
-
+/* Wordmark in Orbitron, matching the original site's header. */
 .brand-name {
-  color: #A67C2E;
+  color: var(--text-color);
   text-decoration: none;
-  font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
-  font-size: 1.2rem;
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
   white-space: nowrap;
-}
-
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .brand-name {
-    background: var(--brand-gold);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
 }
 
 .nav-links {
@@ -494,7 +476,7 @@ button, input, textarea { font: inherit; }
 
   .brand-name {
     margin-right: auto;
-    font-size: 1.05rem;
+    font-size: 1.25rem;
   }
 
 
