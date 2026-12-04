@@ -6,8 +6,8 @@ export default function About() {
       <div className="about-text">
         <h1>Hi, I'm Shiva!</h1>
         <p>
-          I'm a <strong>Seasoned Semantic Ontology specialist and AI Architect</strong> with Neo4j Professional
-          with certifications in Databricks architect and Neo4j certifications amongst others.
+          I'm a <strong>seasoned Semantic Ontology specialist and AI Architect</strong> with Neo4j Professional
+          and Databricks Architect certifications, among others.
         </p>
         <p>
           I combine deep <strong>Oil &amp; Gas and Energy industry</strong> domain knowledge with experience
