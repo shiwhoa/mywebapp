@@ -1,0 +1,12 @@
+# Changelog
+
+Release history for the React portfolio.
+
+All notable changes are recorded in this folder using [Keep a Changelog](https://keepachangelog.com/) conventions and semantic versioning.
+
+## Releases
+
+- [1.3.0](./v1.3.0.md) — 2026-12-04
+- [1.2.0](./v1.2.0.md) — 2026-12-04
+- [1.1.0](./v1.1.0.md) — 2026-12-04
+- [1.0.0](./v1.0.0.md) — 2026-12-04
