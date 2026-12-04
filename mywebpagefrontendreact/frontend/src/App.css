@@ -129,6 +129,16 @@ button, input, textarea { font: inherit; }
   color: var(--accent-color);
 }
 
+.contact-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.contact-detail-icon {
+  color: var(--accent-color);
+}
+
 .title-icon svg {
   width: 0.62em;
   height: 0.62em;
@@ -418,12 +428,32 @@ button, input, textarea { font: inherit; }
   text-align: center;
 }
 
-.contact-card a {
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.contact-links a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 40%, transparent);
+  border-radius: 999px;
   color: var(--accent-color);
-  font-weight: 700;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.contact-links a:hover,
+.contact-links a:focus-visible {
+  background: color-mix(in srgb, var(--accent-color) 12%, transparent);
+  border-color: var(--accent-color);
 }
 
 .mobile-menu-button { display: none; }
