@@ -20,7 +20,7 @@ export default function Contact() {
         <Stack direction="row" spacing={3} justifyContent="center" flexWrap="wrap">
           <Link href="https://github.com/shiwhoa" target="_blank" rel="noopener noreferrer">GitHub</Link>
           <Link href="https://www.linkedin.com/in/p-shiva-kumar/" target="_blank" rel="noopener noreferrer">LinkedIn</Link>
-          <Link href="https://shiwhoa.github.io/pshivak" target="_blank" rel="noopener noreferrer">Webpage</Link>
+          <Link href="https://www.pshivak.com" target="_blank" rel="noopener noreferrer">Webpage</Link>
         </Stack>
       </Paper>
     </section>
