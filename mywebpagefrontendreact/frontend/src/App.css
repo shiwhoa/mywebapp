@@ -247,12 +247,35 @@ button, input, textarea { font: inherit; }
   text-align: center;
 }
 
-.resume-section iframe {
+.resume-viewer {
   width: 100%;
-  height: min(72dvh, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.resume-page {
   border: 1px solid var(--border-color);
   border-radius: 10px;
-  background: var(--surface-color);
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.resume-page canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+
+.resume-message {
+  padding: 48px 16px;
+  color: var(--muted-text);
+}
+
+.resume-message a {
+  color: var(--accent-color);
+  font-weight: 700;
 }
 
 .download-link {
@@ -374,7 +397,4 @@ button, input, textarea { font: inherit; }
     gap: 28px;
   }
 
-  .resume-section iframe {
-    height: 68dvh;
-  }
 }
