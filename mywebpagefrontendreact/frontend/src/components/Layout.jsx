@@ -10,16 +10,24 @@ import {
   Tooltip
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
+import PersonOutlined from '@mui/icons-material/PersonOutlined';
+import WorkOutlined from '@mui/icons-material/WorkOutlineOutlined';
+import SchoolOutlined from '@mui/icons-material/SchoolOutlined';
+import CodeOutlined from '@mui/icons-material/CodeOutlined';
+import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
+import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
+import MailOutlined from '@mui/icons-material/MailOutlined';
 
+// Page titles with a matching single-weight (outlined) Material icon.
 const routeTitles = {
-  '/': ['About', '👨‍💼'],
-  '/about': ['About', '👨‍💼'],
-  '/experience': ['Experience', '💼'],
-  '/education': ['Education', '🎓'],
-  '/technical': ['Technical Skills', '🔧'],
-  '/certifications': ['Certifications', '🏅'],
-  '/resume': ['Resume', '📋'],
-  '/contact': ['Contact', '✉️']
+  '/': ['About', PersonOutlined],
+  '/about': ['About', PersonOutlined],
+  '/experience': ['Experience', WorkOutlined],
+  '/education': ['Education', SchoolOutlined],
+  '/technical': ['Technical Skills', CodeOutlined],
+  '/certifications': ['Certifications', WorkspacePremiumOutlined],
+  '/resume': ['Resume', DescriptionOutlined],
+  '/contact': ['Contact', MailOutlined]
 };
 
 const navigationItems = [
@@ -100,7 +108,10 @@ export default function Layout({ mode, setMode }) {
       </Drawer>
 
       <section className="title-section">
-        <h1>{title[1]} {title[0]}</h1>
+        <h1>
+          <span className="title-icon" aria-hidden="true">{React.createElement(title[1], { fontSize: 'inherit' })}</span>
+          {title[0]}
+        </h1>
       </section>
 
       <main className="page-content">

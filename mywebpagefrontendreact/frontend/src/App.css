@@ -106,10 +106,32 @@ button, input, textarea { font: inherit; }
 
 .title-section h1 {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
   color: var(--text-color);
   font-size: clamp(2rem, 5vw, 3.25rem);
   line-height: 1.1;
   letter-spacing: -0.04em;
+}
+
+/* Thin-line icon in a subtle accent-tinted badge beside each page title. */
+.title-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 35%, transparent);
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  color: var(--accent-color);
+}
+
+.title-icon svg {
+  width: 0.62em;
+  height: 0.62em;
 }
 
 .page-content {
