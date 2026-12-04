@@ -75,7 +75,7 @@ export default function Layout({ mode, setMode }) {
   return (
     <div className="portfolio-page">
       <header className="top-nav">
-        <NavLink className="brand-name" to="/about">~P Shiva K~</NavLink>
+        <NavLink className="brand-name" to="/about" aria-label="P Shiva K, home">P · SHIVA · K</NavLink>
         <nav className="nav-links desktop-nav" aria-label="Main navigation">
           {navigationItems.map(([path, label]) => (
             <NavLink key={path} to={path}>{label}</NavLink>

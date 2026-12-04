@@ -58,14 +58,32 @@ button, input, textarea { font: inherit; }
   backdrop-filter: blur(12px);
 }
 
+/* Gold engraved-capitals wordmark; bright gold on dark, deeper antique gold on light. */
+:root {
+  --brand-gold: linear-gradient(160deg, #B8913F 0%, #946B22 60%, #7A5518 100%);
+}
+
+[data-theme="dark"] {
+  --brand-gold: linear-gradient(160deg, #F3DEA0 0%, #D4AF61 50%, #B08736 100%);
+}
+
 .brand-name {
-  color: var(--text-color);
+  color: #A67C2E;
   text-decoration: none;
-  font-family: 'Poppins', 'Segoe UI', sans-serif;
-  font-size: 1.05rem;
+  font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.14em;
   white-space: nowrap;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .brand-name {
+    background: var(--brand-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .nav-links {
@@ -77,6 +95,7 @@ button, input, textarea { font: inherit; }
 
 .nav-links a {
   min-height: 44px;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   padding: 8px 10px;
@@ -456,7 +475,14 @@ button, input, textarea { font: inherit; }
   border-color: var(--accent-color);
 }
 
-.mobile-menu-button { display: none; }
+/* Prefixed with .top-nav so it outranks MUI IconButton's own display rule. */
+.top-nav .mobile-menu-button { display: none; }
+
+/* Below 1100px the full nav no longer fits on one line, so switch to the menu button. */
+@media (max-width: 1099px) {
+  .desktop-nav { display: none; }
+  .top-nav .mobile-menu-button { display: inline-flex; margin-left: auto; }
+}
 
 @media (max-width: 900px) {
   .top-nav {
@@ -468,11 +494,9 @@ button, input, textarea { font: inherit; }
 
   .brand-name {
     margin-right: auto;
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
 
-  .desktop-nav { display: none; }
-  .mobile-menu-button { display: inline-flex; }
 
   .title-section {
     padding: calc(64px + env(safe-area-inset-top) + 40px) 16px 20px;
