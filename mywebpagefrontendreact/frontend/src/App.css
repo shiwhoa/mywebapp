@@ -268,6 +268,90 @@ button, input, textarea { font: inherit; }
   height: auto !important;
 }
 
+.resume-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.resume-toolbar .resume-pager {
+  margin: 0;
+}
+
+.resume-download {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--accent-color);
+  color: var(--background-color);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.resume-download:hover {
+  background: var(--accent-hover);
+}
+
+.resume-download .label-short {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .resume-download .label-full {
+    display: none;
+  }
+
+  .resume-download .label-short {
+    display: inline;
+  }
+
+  .resume-toolbar {
+    flex-direction: column-reverse;
+  }
+
+  .resume-download {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.resume-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 12px 0;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.resume-pager button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-color);
+  color: var(--accent-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.resume-pager button:hover:not(:disabled) {
+  border-color: var(--accent-color);
+}
+
+.resume-pager button:disabled {
+  color: var(--muted-text);
+  opacity: 0.5;
+  cursor: default;
+}
+
 .resume-message {
   padding: 48px 16px;
   color: var(--muted-text);
