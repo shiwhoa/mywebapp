@@ -33,6 +33,7 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import NoReturn
 
 FRONTEND = Path(__file__).resolve().parent.parent
 REPO = FRONTEND.parent.parent
@@ -47,7 +48,7 @@ def log(msg: str) -> None:
     print(f"[resume] {msg}", flush=True)
 
 
-def fail(msg: str) -> None:
+def fail(msg: str) -> NoReturn:
     print(f"[resume] ERROR: {msg}", file=sys.stderr, flush=True)
     sys.exit(1)
 
