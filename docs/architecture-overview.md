@@ -36,7 +36,9 @@ flowchart TD
     Router --> Unknown["Unknown route"] -->|redirect| About
 ```
 
-All portfolio pages use the shared `Layout` component, which provides navigation, route titles, mobile drawer behavior, and persistent light/dark theme state.
+All portfolio pages use the shared `Layout` component, which provides navigation, page headings, mobile drawer behavior, and persistent light/dark theme state (dark by default).
+
+Site text and data live in `src/content/`; components in `src/design/` import and display it. See [react-frontend.md](react-frontend.md#folder-structure-content-vs-design).
 
 MUI is used for:
 
@@ -60,7 +62,8 @@ flowchart TD
 
 React public storage includes:
 
-- `public/images` for profile and company/education images
+- `public/images` for profile and company/education images (shown uncropped on cards)
+- Favicon set (`favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `logo192.png`, `logo512.png`): gold PSK monogram
 - `public/Resume/pdf/P SHIVA KUMAR_RESUME 2027.pdf`
 - `public/Resume/word/P SHIVA KUMAR_RESUME 2027.docx`
 - Poppins and Orbitron web fonts
@@ -73,18 +76,22 @@ React public storage includes:
 
 Generated directories should not be treated as source architecture.
 
-## Static deployment
+## Deployment
 
-The portfolio can be deployed as static files from `dist/`:
+The portfolio is deployed as static files to Cloudflare Pages at https://pshivak.com:
 
 ```mermaid
 flowchart LR
-    Source[React source] -->|npm run build| Dist[dist static assets]
-    Dist --> Host[Static web host]
-    Host --> Browser[Desktop or mobile browser]
+    Word["Résumé .docx"] -->|publish_resume.py / sync_skills.py| Source[React source]
+    Source -->|git push to master| GitHub[GitHub shiwhoa/mywebapp]
+    GitHub -->|npm run build| Pages[Cloudflare Pages]
+    Pages --> Domain["pshivak.com / www.pshivak.com"]
+    Domain --> Browser[Desktop or mobile browser]
 ```
 
-- React Router requires SPA fallback routing for direct portfolio URLs.
+- Cloudflare Pages serves `index.html` for unknown paths, so direct portfolio URLs work.
+- Full details of the GitHub → Cloudflare pipeline, caching and troubleshooting: [deployment.md](deployment.md).
+- The résumé is rendered in the page with PDF.js (react-pdf), so it displays even where the browser's PDF viewer is off.
 - Formspree handles the contact form without a local backend.
-- Mobile navigation uses an MUI drawer below `800px`.
+- Below `1100px` wide the top navigation is replaced by a menu button that opens an MUI drawer.
 - Safe-area and dynamic viewport CSS support modern Android and iOS browsers.

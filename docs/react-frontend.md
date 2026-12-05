@@ -53,9 +53,9 @@ React Router 6 provides client-side navigation.
 | `/experience` | `Experience.jsx` | Employment history |
 | `/education` | `Education.jsx` | Degrees and thesis work |
 | `/technical` | `TechnicalSkills.jsx` | Categorized skill chips |
-| `/resume` | `Resume.jsx` | Embedded résumé PDF |
-| `/contact` | `Contact.jsx` | MUI contact form and links |
-| `/certifications` | `Certifications.jsx` | Professional certifications |
+| `/resume` | `Resume.jsx` | Résumé PDF rendered with react-pdf, one page at a time, with download button |
+| `/contact` | `Contact.jsx` | Contact details, Formspree form, and GitHub/LinkedIn/Website buttons |
+| `/certifications` | `Certifications.jsx` | Certifications and awards |
 | Unknown route | `App` redirect | Redirects to `/about` |
 
 ## MUI usage
@@ -64,6 +64,8 @@ React Router 6 provides client-side navigation.
 - `Switch`, `Tooltip`, `Drawer`, `IconButton`, and `ListItemButton` provide theme and mobile navigation controls.
 - `TextField`, `Button`, `Link`, `Paper`, and `Stack` provide contact UI.
 - `Chip` components display technical skills.
+- `Card` and `Grid` lay out certifications and awards.
+- `@mui/icons-material` outlined icons on the Contact page and the résumé download button.
 
 Custom CSS controls fixed navigation, page layout, profile cards, safe areas, and responsive presentation.
 
@@ -84,11 +86,17 @@ No API proxy or backend service is configured.
 - React Router DOM 6.30.6
 - MUI Material 9.6
 - MUI Icons 9.6
+- react-pdf 9.2 (PDF.js) for the résumé viewer
 - Emotion React and Styled
 - Vite 5.4
 - Vitest 2.1
 - Testing Library
 - jsdom
+
+## Publishing
+
+See [development-guide.md](development-guide.md#publishing-scripts) for `publish_resume.py`,
+`sync_skills.py` and `push_site.py`.
 
 ## Commands
 

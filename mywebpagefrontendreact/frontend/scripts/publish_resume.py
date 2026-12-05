@@ -142,8 +142,9 @@ def point_page_at(pdf: Path) -> bool:
     return True
 
 
-def run(cmd: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess:
-    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, shell=(os.name == "nt" and cmd[0] == "npm"))
+def run(cmd: list[str], cwd: Path, check: bool = True, input: str | None = None) -> subprocess.CompletedProcess:
+    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                            input=input, shell=(os.name == "nt" and cmd[0] == "npm"))
     if check and result.returncode != 0:
         fail(f"`{' '.join(cmd)}` failed:\n{result.stdout}\n{result.stderr}")
     return result
