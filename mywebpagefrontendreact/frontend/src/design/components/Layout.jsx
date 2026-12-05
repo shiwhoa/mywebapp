@@ -10,31 +10,13 @@ import {
   Tooltip
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import PersonOutlined from '@mui/icons-material/PersonOutlined';
-import WorkOutlined from '@mui/icons-material/WorkOutlineOutlined';
-import SchoolOutlined from '@mui/icons-material/SchoolOutlined';
-import CodeOutlined from '@mui/icons-material/CodeOutlined';
-import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
-import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
-import MailOutlined from '@mui/icons-material/MailOutlined';
 import { brandName } from '../../content/profile';
 import { homePage, pages } from '../../content/navigation';
-
-// Single-weight (outlined) Material icons for page headings, keyed by content/navigation.js `icon`.
-const titleIcons = {
-  about: PersonOutlined,
-  experience: WorkOutlined,
-  education: SchoolOutlined,
-  skills: CodeOutlined,
-  certifications: WorkspacePremiumOutlined,
-  resume: DescriptionOutlined,
-  contact: MailOutlined
-};
 
 const navigationItems = pages.map(({ path, label }) => [`/${path}`, label]);
 
 const routeTitles = Object.fromEntries(
-  pages.map(({ path, title, icon }) => [`/${path}`, [title, titleIcons[icon] || PersonOutlined]])
+  pages.map(({ path, title }) => [`/${path}`, title])
 );
 routeTitles['/'] = routeTitles[`/${homePage}`];
 
@@ -106,10 +88,7 @@ export default function Layout({ mode, setMode }) {
       </Drawer>
 
       <section className="title-section">
-        <h1>
-          <span className="title-icon" aria-hidden="true">{React.createElement(title[1], { fontSize: 'inherit' })}</span>
-          {title[0]}
-        </h1>
+        <h1>{title}</h1>
       </section>
 
       <main className="page-content">

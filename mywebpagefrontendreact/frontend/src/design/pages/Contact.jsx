@@ -6,6 +6,7 @@ import LanguageOutlined from '@mui/icons-material/LanguageOutlined';
 import PhoneOutlined from '@mui/icons-material/PhoneOutlined';
 import MailOutlined from '@mui/icons-material/MailOutlined';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
+import SendOutlined from '@mui/icons-material/SendOutlined';
 import { contact, socialLinks } from '../../content/profile';
 
 // Icons for "Connect with Me" buttons, keyed by content/profile.js socialLinks `icon`.
@@ -62,7 +63,25 @@ function BoxForm() {
       <TextField id="name" name="name" label="Your Name" required />
       <TextField id="email" name="email" label="Your Email" type="email" required />
       <TextField id="message" name="message" label="Your Message" multiline rows={5} required />
-      <Button type="submit" variant="contained" sx={{ alignSelf: 'flex-start', borderRadius: 25 }}>SEND</Button>
+      <Button
+        type="submit"
+        variant="contained"
+        size="large"
+        endIcon={<SendOutlined />}
+        sx={{
+          alignSelf: { xs: 'stretch', sm: 'flex-end' },
+          minWidth: 180,
+          py: 1.25,
+          borderRadius: 1,
+          textTransform: 'none',
+          fontWeight: 600,
+          fontSize: '1rem',
+          boxShadow: 'none',
+          '&:hover': { boxShadow: '0 6px 18px rgba(36, 87, 166, 0.35)' }
+        }}
+      >
+        Send message
+      </Button>
     </Box>
   );
 }
