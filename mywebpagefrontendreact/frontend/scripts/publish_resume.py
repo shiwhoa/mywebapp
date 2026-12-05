@@ -122,9 +122,15 @@ try {
     return target
 
 
+def pdf_url(pdf: Path) -> str:
+    """Site path of the PDF plus a content-hash version, so every new résumé gets a new
+    URL and Cloudflare's edge cache (4 h) or a browser cache can never serve an old copy."""
+    return "/" + pdf.relative_to(FRONTEND / "public").as_posix() + "?v=" + sha256(pdf)[:8]
+
+
 def point_page_at(pdf: Path) -> bool:
     """Update `pdf` in content/resume.js to the new PDF. Returns True if the file changed."""
-    url = "/" + pdf.relative_to(FRONTEND / "public").as_posix()
+    url = pdf_url(pdf)
     text = RESUME_CONTENT.read_text(encoding="utf-8")
     match = RESUME_URL_PATTERN.search(text)
     if not match:
@@ -167,20 +173,24 @@ def commit_and_push(docx: Path, pdf: Path, page_changed: bool) -> bool:
 
 def verify_live(pdf: Path, timeout: int = 420) -> None:
     """Poll the live site until it serves the new PDF (byte-for-byte)."""
-    url = SITE + "/" + urllib.parse.quote(pdf.relative_to(FRONTEND / "public").as_posix())
+    # Fetch the exact (versioned) URL the Resume page uses.
+    url = SITE + urllib.parse.quote(pdf_url(pdf), safe="/?=")
     want = sha256(pdf)
+    # Cloudflare blocks Python's default "Python-urllib" user agent with 403, so send a browser one.
+    headers = {"User-Agent": "Mozilla/5.0 (publish_resume.py)", "Cache-Control": "no-cache"}
     deadline = time.time() + timeout
+    last = "no response yet"
     while time.time() < deadline:
         try:
-            req = urllib.request.Request(f"{url}?v={int(time.time())}", headers={"Cache-Control": "no-cache"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as resp:
                 if hashlib.sha256(resp.read()).hexdigest() == want:
                     log(f"Live! {SITE}/resume now shows the new résumé.")
                     return
-        except Exception:
-            pass
+                last = "site still serves the previous PDF (deploy in progress)"
+        except Exception as exc:  # keep polling, but remember why
+            last = str(exc)
         time.sleep(15)
-    log(f"Not live after {timeout // 60} min. Check the Cloudflare dashboard; it may still be deploying.")
+    log(f"Not live after {timeout // 60} min (last check: {last}). Check the Cloudflare dashboard.")
 
 
 def already_published(docx: Path) -> bool:
