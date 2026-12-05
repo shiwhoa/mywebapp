@@ -8,7 +8,7 @@ const groups = [
   ['Azure', ['Functions', 'Logic Apps', 'Data Factory', 'Event Hub', 'Event Grid', 'Monitor', 'API Management', 'CosmosDB']],
   ['Databricks', ['Unity Catalog', 'Genie One', 'Agent Bricks', 'AI Gateway', 'Delta Lake', 'DBT', 'Spark', 'Serverless Compute', 'Databricks SQL']],
   ['Infrastructure as Code', ['Terraform', 'AWS CloudFormation', 'Azure ARM', 'Bicep']],
-  ['Frontend', ['React.js', 'Next.js', 'Streamlit']],
+  ['Frontend', ['React.js', 'Next.js', 'Vite', 'MUI', 'Streamlit']],
   ['Backend', ['Node.js', 'Web3.js', 'Django', 'Flask', 'FastAPI']],
   ['Containerization', ['Docker', 'Kubernetes']],
   ['Big Data', ['Kafka', 'Pulsar', 'RabbitMQ', 'Spark', 'Flink']],
@@ -16,8 +16,7 @@ const groups = [
   ['GenAI Databases', ['Pinecone', 'Neo4j Knowledge Graph', 'Amazon Neptune', 'TigerGraph', 'Apache Jena']],
   ['Agent Frameworks', ['LangChain', 'LangGraph', 'Llama-Index']],
   ['Machine Learning', ['Regression', 'Classification', 'Reinforcement Learning', 'Bagging', 'Boosting', 'Stacking']],
-  ['Deep Learning', ['CNN', 'RNN', 'Transformers']],
-  ['Awards', ['Texas A&M Hackathon — Best NLP Hack', 'ExxonMobil Outstanding Award — Plant Turnaround', 'ExxonMobil Plant Restart Award']]
+  ['Deep Learning', ['CNN', 'RNN', 'Transformers']]
 ];
 
 export default function TechnicalSkills() {
