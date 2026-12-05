@@ -6,6 +6,14 @@ import LanguageOutlined from '@mui/icons-material/LanguageOutlined';
 import PhoneOutlined from '@mui/icons-material/PhoneOutlined';
 import MailOutlined from '@mui/icons-material/MailOutlined';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
+import { contact, socialLinks } from '../../content/profile';
+
+// Icons for "Connect with Me" buttons, keyed by content/profile.js socialLinks `icon`.
+const socialIcons = {
+  github: GitHub,
+  linkedin: LinkedIn,
+  website: LanguageOutlined
+};
 
 // Contact detail row: outlined icon in the accent color, then the text (optionally a link).
 function Detail({ icon: Icon, href, children, first }) {
@@ -23,9 +31,9 @@ export default function Contact() {
       <div className="contact-grid">
         <div className="contact-info">
           <Typography variant="h4" component="h2">Contact <span>Me</span></Typography>
-          <Detail icon={PhoneOutlined} href="tel:+18064128900" first>+1 (806) 412-8900</Detail>
-          <Detail icon={MailOutlined} href="mailto:pshiva6991@gmail.com">pshiva6991@gmail.com</Detail>
-          <Detail icon={LocationOnOutlined}>Houston, Texas, USA</Detail>
+          <Detail icon={PhoneOutlined} href={`tel:${contact.phone.dial}`} first>{contact.phone.display}</Detail>
+          <Detail icon={MailOutlined} href={`mailto:${contact.email}`}>{contact.email}</Detail>
+          <Detail icon={LocationOnOutlined}>{contact.location}</Detail>
         </div>
 
         <BoxForm />
@@ -34,15 +42,14 @@ export default function Contact() {
       <Paper className="contact-card" elevation={3}>
         <Typography variant="h5" component="h2">Connect with Me</Typography>
         <div className="contact-links">
-          <a href="https://github.com/shiwhoa" target="_blank" rel="noopener noreferrer">
-            <GitHub fontSize="small" aria-hidden="true" />GitHub
-          </a>
-          <a href="https://www.linkedin.com/in/p-shiva-kumar/" target="_blank" rel="noopener noreferrer">
-            <LinkedIn fontSize="small" aria-hidden="true" />LinkedIn
-          </a>
-          <a href="https://www.pshivak.com" target="_blank" rel="noopener noreferrer">
-            <LanguageOutlined fontSize="small" aria-hidden="true" />Website
-          </a>
+          {socialLinks.map(({ label, href, icon }) => {
+            const Icon = socialIcons[icon] || LanguageOutlined;
+            return (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+                <Icon fontSize="small" aria-hidden="true" />{label}
+              </a>
+            );
+          })}
         </div>
       </Paper>
     </section>
@@ -51,7 +58,7 @@ export default function Contact() {
 
 function BoxForm() {
   return (
-    <Box component="form" action="https://formspree.io/f/xrbgpnba" method="POST" sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Box component="form" action={contact.formAction} method="POST" sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <TextField id="name" name="name" label="Your Name" required />
       <TextField id="email" name="email" label="Your Email" type="email" required />
       <TextField id="message" name="message" label="Your Message" multiline rows={5} required />

@@ -2,22 +2,44 @@
 
 The React application is a static portfolio frontend built with Vite, React Router, MUI, and custom responsive CSS.
 
+## Folder structure: content vs. design
+
+`src/` is split so that what the site **says** is separate from how it **looks**.
+
+```
+src/
+  content/              What the site says. Plain data, no code: edit these to update the site.
+    profile.js          Header name, About intro, photo, contact details, social links
+    navigation.js       Page list, menu labels, page headings, home page
+    experience.js       Jobs
+    education.js        Degrees
+    skills.js           Technical skill groups
+    certifications.js   Certifications page intro, certifications, awards
+    resume.js           Which PDF the Resume page shows (updated by scripts/publish_resume.py)
+  design/               How the site looks. Imports content and renders it.
+    App.jsx             MUI theme and routes (one route per page in content/navigation.js)
+    components/         Layout (header, nav, page headings), RichText
+    pages/              One component per page; no hard-coded text
+    styles/             App.css, index.css
+  index.jsx             Entry point
+```
+
+- In content text, wrap words in `**double asterisks**` to make them bold (rendered by `design/components/RichText.jsx`).
+- Images and the résumé files live in `public/` and are referenced from content by path or file name.
+- Adding a page: add it to `content/navigation.js`, create its component in `design/pages/`, and map its path in `pageComponents` in `design/App.jsx`.
+
 ## Application structure
 
 ```mermaid
 flowchart TD
     HTML["index.html"] --> Root["DOM root"]
-    Entry["src/index.jsx"] --> App["src/App.jsx"]
+    Entry["src/index.jsx"] --> App["src/design/App.jsx"]
     App --> Theme["MUI ThemeProvider"]
     Theme --> Router["BrowserRouter"]
-    Router --> Layout["src/components/Layout.jsx"]
-    Layout --> About["src/pages/About.jsx"]
-    Layout --> Experience["src/pages/Experience.jsx"]
-    Layout --> Education["src/pages/Education.jsx"]
-    Layout --> Technical["src/pages/TechnicalSkills.jsx"]
-    Layout --> Resume["src/pages/Resume.jsx"]
-    Layout --> Contact["src/pages/Contact.jsx"]
-    Layout --> Certifications["src/pages/Certifications.jsx"]
+    Router --> Layout["src/design/components/Layout.jsx"]
+    Layout --> Pages["src/design/pages/*.jsx"]
+    Content["src/content/*.js"] -.->|imported by| Layout
+    Content -.->|imported by| Pages
 ```
 
 ## Routing

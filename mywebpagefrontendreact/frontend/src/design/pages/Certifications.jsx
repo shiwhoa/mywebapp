@@ -1,51 +1,6 @@
 import React from 'react';
 import { Box, Card, CardContent, Chip, Grid, Typography } from '@mui/material';
-
-const certifications = [
-  {
-    name: 'Neo4j Certified Professional',
-    issuer: 'Neo4j',
-    category: 'Graph Database'
-  },
-  {
-    name: 'Neo4j Graph Data Science Certification',
-    issuer: 'Neo4j',
-    category: 'Graph Data Science'
-  },
-  {
-    name: 'TigerGraph Associate Certification',
-    issuer: 'TigerGraph',
-    category: 'Graph Database'
-  },
-  {
-    name: 'AWS Databricks Platform Architect',
-    issuer: 'Databricks / AWS',
-    category: 'Cloud Data Platform'
-  },
-  {
-    name: 'Azure Databricks Platform Architect',
-    issuer: 'Databricks / Microsoft',
-    category: 'Cloud Data Platform'
-  }
-];
-
-const awards = [
-  {
-    name: 'Best NLP Hack',
-    issuer: 'Texas A&M Hackathon',
-    category: 'Hackathon'
-  },
-  {
-    name: 'Outstanding Award — Plant Turnaround',
-    issuer: 'ExxonMobil',
-    category: 'Industry Award'
-  },
-  {
-    name: 'Plant Restart Award',
-    issuer: 'ExxonMobil',
-    category: 'Industry Award'
-  }
-];
+import { groups, intro } from '../../content/certifications';
 
 function GoldCard({ item }) {
   return (
@@ -108,11 +63,12 @@ export default function Certifications() {
   return (
     <Box component="section" className="certifications-section" sx={{ maxWidth: 1100, mx: 'auto' }}>
       <Typography variant="body1" color="text.secondary" sx={{ mb: 3, maxWidth: 760 }}>
-        Professional Certifications and awards
+        {intro}
       </Typography>
 
-      <CardGroup title="Certifications" items={certifications} />
-      <CardGroup title="Awards" items={awards} />
+      {groups.map((group) => (
+        <CardGroup key={group.title} title={group.title} items={group.items} />
+      ))}
     </Box>
   );
 }

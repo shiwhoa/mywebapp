@@ -9,7 +9,19 @@ import TechnicalSkills from './pages/TechnicalSkills';
 import Certifications from './pages/Certifications';
 import Resume from './pages/Resume';
 import Contact from './pages/Contact';
-import './App.css';
+import { homePage, pages } from '../content/navigation';
+import './styles/App.css';
+
+// Which design page renders each address listed in content/navigation.js.
+const pageComponents = {
+  about: About,
+  experience: Experience,
+  education: Education,
+  technical: TechnicalSkills,
+  certifications: Certifications,
+  resume: Resume,
+  contact: Contact
+};
 
 function App() {
   const [mode, setMode] = useState(() => localStorage.getItem('theme') || 'dark');
@@ -34,15 +46,12 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout mode={mode} setMode={setMode} />}>
-            <Route index element={<Navigate to="/about" replace />} />
-            <Route path="about" element={<About />} />
-            <Route path="experience" element={<Experience />} />
-            <Route path="education" element={<Education />} />
-            <Route path="technical" element={<TechnicalSkills />} />
-            <Route path="certifications" element={<Certifications />} />
-            <Route path="resume" element={<Resume />} />
-            <Route path="contact" element={<Contact />} />
-            <Route path="*" element={<Navigate to="/about" replace />} />
+            <Route index element={<Navigate to={`/${homePage}`} replace />} />
+            {pages.filter(({ path }) => pageComponents[path]).map(({ path }) => {
+              const Page = pageComponents[path];
+              return <Route key={path} path={path} element={<Page />} />;
+            })}
+            <Route path="*" element={<Navigate to={`/${homePage}`} replace />} />
           </Route>
         </Routes>
       </BrowserRouter>

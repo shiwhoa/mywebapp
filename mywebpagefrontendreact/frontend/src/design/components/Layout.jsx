@@ -17,28 +17,26 @@ import CodeOutlined from '@mui/icons-material/CodeOutlined';
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import MailOutlined from '@mui/icons-material/MailOutlined';
+import { brandName } from '../../content/profile';
+import { homePage, pages } from '../../content/navigation';
 
-// Page titles with a matching single-weight (outlined) Material icon.
-const routeTitles = {
-  '/': ['About', PersonOutlined],
-  '/about': ['About', PersonOutlined],
-  '/experience': ['Experience', WorkOutlined],
-  '/education': ['Education', SchoolOutlined],
-  '/technical': ['Technical Skills', CodeOutlined],
-  '/certifications': ['Certifications', WorkspacePremiumOutlined],
-  '/resume': ['Resume', DescriptionOutlined],
-  '/contact': ['Contact', MailOutlined]
+// Single-weight (outlined) Material icons for page headings, keyed by content/navigation.js `icon`.
+const titleIcons = {
+  about: PersonOutlined,
+  experience: WorkOutlined,
+  education: SchoolOutlined,
+  skills: CodeOutlined,
+  certifications: WorkspacePremiumOutlined,
+  resume: DescriptionOutlined,
+  contact: MailOutlined
 };
 
-const navigationItems = [
-  ['/about', 'About'],
-  ['/experience', 'Experience'],
-  ['/education', 'Education'],
-  ['/technical', 'Technical Skills'],
-  ['/certifications', 'Certifications'],
-  ['/resume', 'Resume'],
-  ['/contact', 'Contact']
-];
+const navigationItems = pages.map(({ path, label }) => [`/${path}`, label]);
+
+const routeTitles = Object.fromEntries(
+  pages.map(({ path, title, icon }) => [`/${path}`, [title, titleIcons[icon] || PersonOutlined]])
+);
+routeTitles['/'] = routeTitles[`/${homePage}`];
 
 export default function Layout({ mode, setMode }) {
   const location = useLocation();
@@ -75,7 +73,7 @@ export default function Layout({ mode, setMode }) {
   return (
     <div className="portfolio-page">
       <header className="top-nav">
-        <NavLink className="brand-name" to="/about">~P Shiva K~</NavLink>
+        <NavLink className="brand-name" to={`/${homePage}`}>{brandName}</NavLink>
         <nav className="nav-links desktop-nav" aria-label="Main navigation">
           {navigationItems.map(([path, label]) => (
             <NavLink key={path} to={path}>{label}</NavLink>

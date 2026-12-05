@@ -1,8 +1,11 @@
-import React from 'react';
+// Jobs, newest first. `image` is a file in public/images/.
 
-const experience = [
+export const experience = [
   {
-    company: 'BKO AI, Houston, Texas', role: 'AI Architect / Knowledge Graph Specialist / Databricks Engineer', date: 'Jan 2024 – Current', image: 'Bko.jpg',
+    company: 'BKO AI, Houston, Texas',
+    role: 'AI Architect / Knowledge Graph Specialist / Databricks Engineer',
+    date: 'Jan 2024 – Current',
+    image: 'Bko.jpg',
     bullets: [
       'Built refinery digital twin models and Neo4j labeled property graphs for semantic search and GraphRAG-powered LLM interaction.',
       'Designed RDF knowledge graphs on Amazon Neptune using W3C ontologies, canonical IRIs, JSON-LD, Turtle, SHACL, and SPARQL.',
@@ -13,7 +16,10 @@ const experience = [
     ]
   },
   {
-    company: 'EOG Resources, Houston, Texas', role: 'Big Data Engineer / AI Engineer', date: 'Dec 2022 – Jan 2024', image: 'Eog.jpg',
+    company: 'EOG Resources, Houston, Texas',
+    role: 'Big Data Engineer / AI Engineer',
+    date: 'Dec 2022 – Jan 2024',
+    image: 'Eog.jpg',
     bullets: [
       'Architected RabbitMQ and Spark Structured Streaming ingestion for high-frequency oil-well telemetry.',
       'Implemented Pydantic and Avro/JSON schema validation, checkpointing, watermarking, and schema evolution.',
@@ -22,7 +28,10 @@ const experience = [
     ]
   },
   {
-    company: 'ExxonMobil Corporation, Singapore', role: 'Data Scientist / Data Engineer / Technical Lead', date: 'Dec 2016 – Sep 2020', image: 'Exxon.jpg',
+    company: 'ExxonMobil Corporation, Singapore',
+    role: 'Data Scientist / Data Engineer / Technical Lead',
+    date: 'Dec 2016 – Sep 2020',
+    image: 'Exxon.jpg',
     bullets: [
       'Built predictive-maintenance, time-series, regression, and anomaly-detection pipelines for refinery equipment.',
       'Processed millions of daily records from PI System, SAP, and LIMS using Python, Pandas, PySpark, and Apache Airflow.',
@@ -31,20 +40,3 @@ const experience = [
     ]
   }
 ];
-
-export default function Experience() {
-  return (
-    <section className="card-container">
-      {experience.map((item) => (
-        <article className="profile-card" key={item.company}>
-          <img src={`/images/${item.image}`} alt={`${item.company} logo`} />
-          <div className="card-content">
-            <h2>{item.company}</h2>
-            <p><em>{item.role}</em> <span className="date"><strong>{item.date}</strong></span></p>
-            <ul>{item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
-          </div>
-        </article>
-      ))}
-    </section>
-  );
-}

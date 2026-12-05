@@ -3,13 +3,14 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import DownloadIcon from '@mui/icons-material/Download';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
+import { resume } from '../../content/resume';
 
 // Render the PDF with PDF.js so it displays in every browser (including phones and
 // browsers whose built-in PDF viewer is turned off), instead of relying on <iframe>.
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
 
 export default function Resume() {
-  const resumeUrl = '/Resume/pdf/P SHIVA KUMAR_RESUME 2027.pdf';
+  const resumeUrl = resume.pdf;
   const [numPages, setNumPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [width, setWidth] = useState(0);
@@ -65,11 +66,11 @@ export default function Resume() {
         {pager(false) || <span />}
         <a className="resume-download" href={resumeUrl} download>
           <DownloadIcon fontSize="small" aria-hidden="true" />
-          <span className="label-full">Download P Shiva Kumar resume PDF</span>
-          <span className="label-short">Download resume PDF</span>
+          <span className="label-full">{resume.downloadLabel}</span>
+          <span className="label-short">{resume.downloadLabelShort}</span>
         </a>
       </div>
-      <div className="resume-viewer" ref={viewerRef} aria-label="P Shiva Kumar 2027 résumé">
+      <div className="resume-viewer" ref={viewerRef} aria-label={resume.title}>
         <Document
           file={resumeUrl}
           onLoadSuccess={({ numPages: n }) => { setNumPages(n); setPageNumber(1); }}

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { test, expect } from 'vitest';
-import App from './App';
+import App from './design/App';
 
 test('renders the portfolio landing route', () => {
   window.history.pushState({}, 'About', '/about');

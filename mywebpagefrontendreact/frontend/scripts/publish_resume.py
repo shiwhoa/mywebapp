@@ -3,9 +3,9 @@
 Steps:
   1. Pick the newest .docx in public/Resume/word/ (or the file you pass in).
   2. Convert it to PDF with Microsoft Word, into public/Resume/pdf/ (same base name).
-  3. Point src/pages/Resume.jsx at that PDF if the file name changed.
+  3. Point src/content/resume.js at that PDF if the file name changed.
   4. Run `npm run build` to make sure the site still builds.
-  5. Commit ONLY the résumé files (and Resume.jsx if it changed) and push to GitHub.
+  5. Commit ONLY the résumé files (and content/resume.js if it changed) and push to GitHub.
      Cloudflare Pages then redeploys pshivak.com automatically.
   6. Wait for the deploy and confirm the live site serves the new PDF.
 
@@ -39,9 +39,9 @@ FRONTEND = Path(__file__).resolve().parent.parent
 REPO = FRONTEND.parent.parent
 WORD_DIR = FRONTEND / "public" / "Resume" / "word"
 PDF_DIR = FRONTEND / "public" / "Resume" / "pdf"
-RESUME_PAGE = FRONTEND / "src" / "pages" / "Resume.jsx"
+RESUME_CONTENT = FRONTEND / "src" / "content" / "resume.js"
 SITE = "https://pshivak.com"
-RESUME_URL_PATTERN = re.compile(r"(const resumeUrl = ')([^']*)(';)")
+RESUME_URL_PATTERN = re.compile(r"(pdf: ')([^']*)(')")
 
 
 def log(msg: str) -> None:
@@ -123,15 +123,15 @@ try {
 
 
 def point_page_at(pdf: Path) -> bool:
-    """Update resumeUrl in Resume.jsx to the new PDF. Returns True if the file changed."""
+    """Update `pdf` in content/resume.js to the new PDF. Returns True if the file changed."""
     url = "/" + pdf.relative_to(FRONTEND / "public").as_posix()
-    text = RESUME_PAGE.read_text(encoding="utf-8")
+    text = RESUME_CONTENT.read_text(encoding="utf-8")
     match = RESUME_URL_PATTERN.search(text)
     if not match:
-        fail(f"Could not find `const resumeUrl = '...'` in {RESUME_PAGE}")
+        fail(f"Could not find `pdf: '...'` in {RESUME_CONTENT}")
     if match.group(2) == url:
         return False
-    RESUME_PAGE.write_text(RESUME_URL_PATTERN.sub(lambda m: m.group(1) + url + m.group(3), text, count=1), encoding="utf-8")
+    RESUME_CONTENT.write_text(RESUME_URL_PATTERN.sub(lambda m: m.group(1) + url + m.group(3), text, count=1), encoding="utf-8")
     log(f"Resume page now points to {url}")
     return True
 
@@ -151,7 +151,7 @@ def build_site() -> None:
 
 def commit_and_push(docx: Path, pdf: Path, page_changed: bool) -> bool:
     """Stage only the résumé files; commit and push. Returns False if nothing changed."""
-    files = [docx, pdf] + ([RESUME_PAGE] if page_changed else [])
+    files = [docx, pdf] + ([RESUME_CONTENT] if page_changed else [])
     rel = [str(f.relative_to(REPO)) for f in files]
     run(["git", "add", "--", *rel], cwd=REPO)
     staged = run(["git", "diff", "--cached", "--quiet", "--", *rel], cwd=REPO, check=False)
