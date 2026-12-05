@@ -13,7 +13,7 @@ src/
     navigation.js       Page list, menu labels, page headings, home page
     experience.js       Jobs
     education.js        Degrees
-    skills.js           Technical skill groups
+    skills.js           Technical skill groups (generated from the résumé by scripts/sync_skills.py)
     certifications.js   Certifications page intro, certifications, awards
     resume.js           Which PDF the Resume page shows (updated by scripts/publish_resume.py)
   design/               How the site looks. Imports content and renders it.
