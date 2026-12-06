@@ -52,8 +52,8 @@ The production output is written to `dist/`. The build also prerenders every pag
 - Search/link-preview text (descriptions, job title, topics) lives in
   `mywebpagefrontendreact/frontend/src/content/seo.js`.
 - `robots.txt` allows all crawlers and points to `https://pshivak.com/sitemap.xml`.
-- AI search: `https://pshivak.com/llms.txt` (generated) and the About page's "Quick facts" Q&A
-  (`src/content/faq.js`, also published as `FAQPage` structured data).
+- AI search: `https://pshivak.com/llms.txt` (generated), a plain-text profile summary with Q&A
+  from `src/content/faq.js` (not shown on the site).
 - What's in place, the remaining one-time steps (Google Search Console, Bing, profile consistency)
   and how to check progress: [docs/development-guide.md](docs/development-guide.md#search-engine-setup).
 

@@ -94,8 +94,8 @@ flowchart TD
   Unknown paths fall back to `index.html` (there is no `404.html`) and redirect to `/about`.
 - **Search engines:** `robots.txt` allows all crawlers and points to `sitemap.xml` (generated
   at build time). Each page has its own title, description, canonical URL (`https://pshivak.com/...`),
-  link-preview tags, and Schema.org JSON-LD (`Person`, `ProfilePage`, and `FAQPage` on About); text
-  lives in `src/content/seo.js` and `src/content/faq.js`. `llms.txt` (generated) summarizes the
+  link-preview tags, and Schema.org JSON-LD (`Person`, `ProfilePage`); text lives in
+  `src/content/seo.js`. `llms.txt` (generated) summarizes the
   profile in plain text for AI assistants.
 - **JavaScript and CSS** are built with content hashes in their names (`assets/index-D0TEa16E.js`),
   so each deploy has new file names and can never be confused with an old cached copy.

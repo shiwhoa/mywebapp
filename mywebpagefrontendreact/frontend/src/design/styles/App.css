@@ -169,46 +169,6 @@ button, input, textarea { font: inherit; }
   font-weight: 700;
 }
 
-/* "Quick facts" Q&A below the About intro. */
-.faq-section {
-  padding: 8px 0 48px;
-  border-top: 1px solid var(--border-color);
-}
-
-.faq-title {
-  margin: 40px 0 24px;
-  color: var(--text-color);
-  font-size: 1.6rem;
-  letter-spacing: -0.02em;
-}
-
-.faq-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-}
-
-.faq-item {
-  padding: 20px 24px;
-  background: var(--surface-color);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-}
-
-.faq-item dt {
-  margin: 0 0 8px;
-  color: var(--text-color);
-  font-weight: 600;
-  font-size: 1.02rem;
-}
-
-.faq-item dd {
-  margin: 0;
-  color: var(--muted-text);
-  line-height: 1.7;
-}
-
 .about-image {
   border-radius: 16px;
   overflow: hidden;
@@ -498,10 +458,6 @@ button, input, textarea { font: inherit; }
 }
 
 @media (max-width: 900px) {
-  .faq-list {
-    grid-template-columns: 1fr;
-  }
-
   .top-nav {
     height: calc(64px + env(safe-area-inset-top));
     padding:

@@ -1,5 +1,6 @@
-// "Quick facts" questions and answers at the bottom of the About page.
-// Written in plain third person so search engines and AI assistants can quote them directly.
+// Questions and answers about you for AI assistants. Not shown on the site: they are
+// published only in https://pshivak.com/llms.txt (generated at build time), written in plain
+// third person so AI tools can quote them. The first answer is also llms.txt's summary line.
 // Facts that live elsewhere (current job, degrees, certifications, location) are pulled from
 // the other content files, so these answers stay correct when those change.
 import { experience } from './experience';
@@ -17,8 +18,6 @@ const listing = (items) =>
   items.length <= 2 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 
 const [current, ...previous] = experience;
-
-export const faqTitle = 'Quick facts';
 
 export const faq = [
   {

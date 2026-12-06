@@ -64,14 +64,6 @@ export function structuredData(path) {
       ...(path === homePage ? { mainEntity: { '@id': `${siteUrl}/#person` } } : { about: { '@id': `${siteUrl}/#person` } })
     }
   ];
-  if (path === homePage) {
-    // The About page's "Quick facts" as Q&A data for answer engines.
-    graph.push({
-      '@type': 'FAQPage',
-      '@id': `${url}#faq`,
-      mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
-    });
-  }
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 

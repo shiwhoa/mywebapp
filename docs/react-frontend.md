@@ -17,7 +17,7 @@ src/
     certifications.js   Certifications page intro, certifications, awards
     resume.js           Which PDF the Resume page shows (updated by scripts/publish_resume.py)
     seo.js              Search/link-preview text: site address, descriptions, person details
-    faq.js              "Quick facts" Q&A on the About page (answers pull facts from the other files)
+    faq.js              Q&A for AI assistants, published only in llms.txt (pulls facts from the other files)
   design/               How the site looks. Imports content and renders it.
     App.jsx             MUI theme and routes (one route per page in content/navigation.js)
     components/         Layout (header, nav, page headings), RichText
@@ -54,7 +54,7 @@ React Router 6 provides client-side navigation.
 | Route | Page | Purpose |
 |---|---|---|
 | `/` | `App` redirect | Redirects to `/about` |
-| `/about` | `About.jsx` | Personal introduction |
+| `/about` | `About.jsx` | Name · title · location line, personal introduction, and photo |
 | `/experience` | `Experience.jsx` | Employment history |
 | `/education` | `Education.jsx` | Degrees and thesis work |
 | `/technical` | `TechnicalSkills.jsx` | Categorized skill chips |
