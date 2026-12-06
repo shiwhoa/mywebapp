@@ -4,6 +4,8 @@
 export const brandName = '~P Shiva K~';
 
 export const about = {
+  // Small line above the greeting: full name, title, location.
+  tagline: 'P Shiva Kumar · AI Architect & Knowledge Graph Specialist · Houston, Texas',
   greeting: "Hi, I'm Shiva!",
   paragraphs: [
     "I'm a **seasoned Semantic Ontology specialist and AI Architect** with Neo4j Professional and Databricks Architect certifications, among others.",

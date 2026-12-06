@@ -5,10 +5,15 @@ import { homePage, pages } from '../content/navigation';
 import { contact, socialLinks } from '../content/profile';
 import { description, pageDescriptions, person, siteName, siteUrl } from '../content/seo';
 import { experience } from '../content/experience';
+import { resume as resumeContent } from '../content/resume';
 import { education } from '../content/education';
-import { certifications } from '../content/certifications';
+import { awards, certifications } from '../content/certifications';
+import { faq } from '../content/faq';
+import { skillGroups } from '../content/skills';
 
 const firstPart = (text) => text.split(',')[0].trim();
+// Social links other than this website itself (GitHub, LinkedIn...).
+const externalProfiles = () => socialLinks.filter((l) => !l.href.includes(new URL(siteUrl).hostname));
 
 export function pageTitle(path) {
   const page = pages.find((p) => p.path === path);
@@ -39,7 +44,7 @@ function personData() {
       recognizedBy: { '@type': 'Organization', name: c.issuer }
     })),
     knowsAbout: person.knowsAbout,
-    sameAs: socialLinks.map((l) => l.href).filter((href) => !href.includes(new URL(siteUrl).hostname))
+    sameAs: externalProfiles().map((l) => l.href)
   };
 }
 
@@ -59,6 +64,14 @@ export function structuredData(path) {
       ...(path === homePage ? { mainEntity: { '@id': `${siteUrl}/#person` } } : { about: { '@id': `${siteUrl}/#person` } })
     }
   ];
+  if (path === homePage) {
+    // The About page's "Quick facts" as Q&A data for answer engines.
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+    });
+  }
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 
@@ -89,6 +102,51 @@ export function headTags(path) {
     `<meta name="twitter:image" content="${image}" />`,
     `<script type="application/ld+json">${json}</script>`
   ].join('\n    ');
+}
+
+// /llms.txt: a plain-text (Markdown) summary for AI assistants, per the llms.txt proposal
+// (llmstxt.org). Generated from content/ on every build by scripts/prerender.mjs.
+export function llmsText() {
+  const lines = [
+    `# ${person.name}`,
+    '',
+    `> ${faq[0].a}`,
+    '',
+    `Website: ${siteUrl} · Location: ${contact.location}`,
+    `Profiles: ${externalProfiles().map((l) => `[${l.label}](${l.href})`).join(', ')}`,
+    '',
+    '## Pages',
+    '',
+    ...pages.map((p) => `- [${p.title}](${pageUrl(p.path)}): ${pageDescriptions[p.path] || description}`),
+    '',
+    '## Quick facts',
+    '',
+    ...faq.slice(1).flatMap(({ q, a }) => [`### ${q}`, '', a, '']),
+    '## Experience',
+    '',
+    ...experience.flatMap((job) => [`### ${job.role}, ${job.company} (${job.date})`, '', ...job.bullets.map((b) => `- ${b}`), '']),
+    '## Education',
+    '',
+    ...education.map((e) => `- ${e.degree}, ${e.name} (${e.date})`),
+    '',
+    '## Certifications',
+    '',
+    ...certifications.map((c) => `- ${c.name} (${c.issuer})`),
+    '',
+    '## Awards',
+    '',
+    ...awards.map((a) => `- ${a.name}, ${a.issuer}`),
+    '',
+    '## Technical skills',
+    '',
+    ...skillGroups.map(([group, items]) => `- ${group}: ${items.join(', ')}`),
+    '',
+    `## Résumé`,
+    '',
+    `- [PDF](${siteUrl}${encodeURI(resumeContent.pdf)})`,
+    ''
+  ];
+  return lines.join('\n').replace(/\*\*/g, '');
 }
 
 export { pages, homePage };

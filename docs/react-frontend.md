@@ -17,6 +17,7 @@ src/
     certifications.js   Certifications page intro, certifications, awards
     resume.js           Which PDF the Resume page shows (updated by scripts/publish_resume.py)
     seo.js              Search/link-preview text: site address, descriptions, person details
+    faq.js              "Quick facts" Q&A on the About page (answers pull facts from the other files)
   design/               How the site looks. Imports content and renders it.
     App.jsx             MUI theme and routes (one route per page in content/navigation.js)
     components/         Layout (header, nav, page headings), RichText
@@ -29,14 +30,15 @@ src/
 
 - In content text, wrap words in `**double asterisks**` to make them bold (rendered by `design/components/RichText.jsx`).
 - Images and the résumé files live in `public/` and are referenced from content by path or file name.
-- Adding a page: add it to `content/navigation.js`, create its component in `design/pages/`, and map its path in `pageComponents` in `design/App.jsx`.
+- Adding a page: add it to `content/navigation.js`, create its component in `design/pages/`, and map its path in `pageComponents` in `design/App.jsx`. Optionally add a description in `content/seo.js`. The page is prerendered and added to the sitemap automatically.
 
 ## Application structure
 
 ```mermaid
 flowchart TD
-    HTML["index.html"] --> Root["DOM root"]
-    Entry["src/index.jsx"] --> App["src/design/App.jsx"]
+    HTML["index.html / page.html"] --> Root["DOM root"]
+    Entry["src/index.jsx<br/>(browser)"] --> App["src/design/App.jsx"]
+    Server["src/entry-server.jsx<br/>(build-time prerender)"] --> App
     App --> Theme["MUI ThemeProvider"]
     Theme --> Router["BrowserRouter"]
     Router --> Layout["src/design/components/Layout.jsx"]
@@ -80,7 +82,7 @@ Custom CSS controls fixed navigation, page layout, profile cards, safe areas, an
 2. `vite build --ssr src/entry-server.jsx --outDir dist-ssr`: a Node version of the app.
 3. `node scripts/prerender.mjs`: renders every page in `content/navigation.js` (with its MUI
    styles) into `dist/<page>.html`, writes the home page to `dist/index.html`, generates
-   `dist/sitemap.xml`, and deletes `dist-ssr/`.
+   `dist/sitemap.xml` and `dist/llms.txt`, and deletes `dist-ssr/`.
 
 The prerendered HTML includes the page content, title, description, canonical URL, Open Graph /
 Twitter tags and JSON-LD, so crawlers don't need JavaScript. In the browser `index.jsx` renders
@@ -106,7 +108,7 @@ No API proxy or backend service is configured.
 - MUI Material 9.6
 - MUI Icons 9.6
 - react-pdf 9.2 (PDF.js) for the résumé viewer
-- Emotion React and Styled
+- Emotion React and Styled (plus `@emotion/server` and `@emotion/cache`, build-time only, for prerendered styles)
 - Vite 5.4
 - Vitest 2.1
 - Testing Library

@@ -5,6 +5,7 @@
 //   dist/about.html, dist/experience.html, ...  one per page in content/navigation.js
 //   dist/index.html                             the home page (same content as /about)
 //   dist/sitemap.xml                            list of pages for search engines
+//   dist/llms.txt                               plain-text summary for AI assistants (llmstxt.org)
 //
 // Cloudflare Pages serves dist/experience.html at /experience. In the browser the
 // React app then takes over exactly as before.
@@ -16,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const ssrDir = path.join(root, 'dist-ssr');
 
-const { render, headTags, homePage, pages, siteUrl } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+const { render, headTags, homePage, llmsText, pages, siteUrl } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
 
 const template = await readFile(path.join(dist, 'index.html'), 'utf-8');
 if (!template.includes('<div id="root"></div>')) {
@@ -52,5 +53,7 @@ await writeFile(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 );
 
+await writeFile(path.join(dist, 'llms.txt'), llmsText());
+
 await rm(ssrDir, { recursive: true, force: true });
-console.log(`prerendered ${written.length} pages (${written.join(', ')}) + index.html + sitemap.xml`);
+console.log(`prerendered ${written.length} pages (${written.join(', ')}) + index.html + sitemap.xml + llms.txt`);

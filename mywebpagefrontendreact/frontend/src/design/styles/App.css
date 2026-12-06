@@ -138,6 +138,17 @@ button, input, textarea { font: inherit; }
   padding: 24px 0 48px;
 }
 
+/* Small uppercase line above the greeting: name · title · location. */
+.about-text .about-tagline {
+  margin: 0 0 12px;
+  color: var(--accent-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
 .about-text .about-greeting {
   margin: 0 0 20px;
   font-size: clamp(2.25rem, 6vw, 4.25rem);
@@ -156,6 +167,46 @@ button, input, textarea { font: inherit; }
 .about-text strong {
   color: var(--text-color);
   font-weight: 700;
+}
+
+/* "Quick facts" Q&A below the About intro. */
+.faq-section {
+  padding: 8px 0 48px;
+  border-top: 1px solid var(--border-color);
+}
+
+.faq-title {
+  margin: 40px 0 24px;
+  color: var(--text-color);
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.faq-item {
+  padding: 20px 24px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.faq-item dt {
+  margin: 0 0 8px;
+  color: var(--text-color);
+  font-weight: 600;
+  font-size: 1.02rem;
+}
+
+.faq-item dd {
+  margin: 0;
+  color: var(--muted-text);
+  line-height: 1.7;
 }
 
 .about-image {
@@ -190,14 +241,13 @@ button, input, textarea { font: inherit; }
   box-shadow: 0 8px 24px rgba(31, 41, 55, 0.05);
 }
 
-/* Show the whole image (never cropped), scaled to fit a 180×120 area; the rounded
-   corners follow the picture itself, whatever its shape. */
+/* Show the whole image (never cropped); the rounded
+   corners follow the picture itself. Every image is the same width (the card's image
+   column); the height follows the picture's shape. */
 .profile-card img {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
-  max-width: 180px;
-  max-height: 120px;
   border-radius: 8px;
 }
 
@@ -448,6 +498,10 @@ button, input, textarea { font: inherit; }
 }
 
 @media (max-width: 900px) {
+  .faq-list {
+    grid-template-columns: 1fr;
+  }
+
   .top-nav {
     height: calc(64px + env(safe-area-inset-top));
     padding:
@@ -496,8 +550,7 @@ button, input, textarea { font: inherit; }
   }
 
   .profile-card img {
-    max-width: 100%;
-    max-height: 200px;
+    width: 100%;
   }
 
   .date {

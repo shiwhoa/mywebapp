@@ -54,8 +54,11 @@ flowchart TD
     Root[Repository root]
     Root --> React[mywebpagefrontendreact/frontend]
     React --> npm[npm scripts]
-    npm --> Vite[Vite build]
+    npm --> Vite["vite build<br/>(browser bundle)"]
+    npm --> SSR["vite build --ssr<br/>(dist-ssr, temporary)"]
+    SSR --> Pre["scripts/prerender.mjs"]
     Vite --> Dist[dist static assets]
+    Pre -->|"page.html files, sitemap.xml"| Dist
 ```
 
 ## Portfolio assets
@@ -66,12 +69,14 @@ React public storage includes:
 - Favicon set (`favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `logo192.png`, `logo512.png`): gold PSK monogram
 - `public/Resume/pdf/P SHIVA KUMAR_RESUME 2027.pdf`
 - `public/Resume/word/P SHIVA KUMAR_RESUME 2027.docx`
+- `public/robots.txt` (allows all crawlers, points to the sitemap); `sitemap.xml` and `llms.txt` are generated at build time
 - Poppins and Orbitron web fonts
 - React-controlled theme state using `localStorage`
 
 ## Generated artifacts
 
-- `mywebpagefrontendreact/frontend/dist` contains production Vite output.
+- `mywebpagefrontendreact/frontend/dist` contains production Vite output, including prerendered `<page>.html` files and `sitemap.xml`.
+- `mywebpagefrontendreact/frontend/dist-ssr` is a temporary build-time copy of the app, deleted after prerendering.
 - `mywebpagefrontendreact/frontend/node_modules` contains installed dependencies.
 
 Generated directories should not be treated as source architecture.
@@ -89,7 +94,7 @@ flowchart LR
     Domain --> Browser[Desktop or mobile browser]
 ```
 
-- Cloudflare Pages serves `index.html` for unknown paths, so direct portfolio URLs work.
+- Each portfolio URL is served from its prerendered HTML file, so crawlers and link previews see full content without JavaScript; unknown paths fall back to `index.html`.
 - Full details of the GitHub → Cloudflare pipeline, caching and troubleshooting: [deployment.md](deployment.md).
 - The résumé is rendered in the page with PDF.js (react-pdf), so it displays even where the browser's PDF viewer is off.
 - Formspree handles the contact form without a local backend.
