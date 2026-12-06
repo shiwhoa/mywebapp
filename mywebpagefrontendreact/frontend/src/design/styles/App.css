@@ -138,7 +138,7 @@ button, input, textarea { font: inherit; }
   padding: 24px 0 48px;
 }
 
-.about-text h1 {
+.about-text .about-greeting {
   margin: 0 0 20px;
   font-size: clamp(2.25rem, 6vw, 4.25rem);
   line-height: 1.05;
@@ -479,7 +479,7 @@ button, input, textarea { font: inherit; }
     padding-top: 12px;
   }
 
-  .about-text h1 {
+  .about-text .about-greeting {
     font-size: clamp(2.25rem, 11vw, 3.25rem);
   }
 

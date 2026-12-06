@@ -16,12 +16,15 @@ src/
     skills.js           Technical skill groups (generated from the résumé by scripts/sync_skills.py)
     certifications.js   Certifications page intro, certifications, awards
     resume.js           Which PDF the Resume page shows (updated by scripts/publish_resume.py)
+    seo.js              Search/link-preview text: site address, descriptions, person details
   design/               How the site looks. Imports content and renders it.
     App.jsx             MUI theme and routes (one route per page in content/navigation.js)
     components/         Layout (header, nav, page headings), RichText
     pages/              One component per page; no hard-coded text
     styles/             App.css, index.css
-  index.jsx             Entry point
+    seo.js              Builds each page's <head> tags and Schema.org JSON-LD from content
+  index.jsx             Browser entry point
+  entry-server.jsx      Build-time entry used to prerender pages (not shipped to browsers)
 ```
 
 - In content text, wrap words in `**double asterisks**` to make them bold (rendered by `design/components/RichText.jsx`).
@@ -68,6 +71,22 @@ React Router 6 provides client-side navigation.
 - `@mui/icons-material` outlined icons on the Contact page and the résumé download button.
 
 Custom CSS controls fixed navigation, page layout, profile cards, safe areas, and responsive presentation.
+
+## Prerendering (SEO)
+
+`npm run build` runs three steps:
+
+1. `vite build`: the normal browser bundle in `dist/`.
+2. `vite build --ssr src/entry-server.jsx --outDir dist-ssr`: a Node version of the app.
+3. `node scripts/prerender.mjs`: renders every page in `content/navigation.js` (with its MUI
+   styles) into `dist/<page>.html`, writes the home page to `dist/index.html`, generates
+   `dist/sitemap.xml`, and deletes `dist-ssr/`.
+
+The prerendered HTML includes the page content, title, description, canonical URL, Open Graph /
+Twitter tags and JSON-LD, so crawlers don't need JavaScript. In the browser `index.jsx` renders
+the app as before. Code must therefore run in Node at build time: guard browser-only APIs
+(`window`, `localStorage`, `document`) or use them inside `useEffect`. The Resume page's PDF
+viewer is browser-only, so it loads on demand and the prerender uses `pages/ResumeStatic.jsx`.
 
 ## Vite configuration
 

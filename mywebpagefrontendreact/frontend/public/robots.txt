@@ -1,3 +1,5 @@
-# https://www.robotstxt.org/robotstxt.html
+# Allow all crawlers (search engines and AI search) to read the whole site.
 User-agent: *
-Disallow:
+Allow: /
+
+Sitemap: https://pshivak.com/sitemap.xml

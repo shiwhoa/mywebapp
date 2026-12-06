@@ -6,7 +6,7 @@ export default function About() {
   return (
     <section className="about-section">
       <div className="about-text">
-        <h1>{about.greeting}</h1>
+        <h2 className="about-greeting">{about.greeting}</h2>
         {about.paragraphs.map((paragraph) => (
           <p key={paragraph}><RichText text={paragraph} /></p>
         ))}

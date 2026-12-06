@@ -9,6 +9,7 @@
 # Production
 /build
 /dist
+/dist-ssr
 
 # Local environment files
 .env

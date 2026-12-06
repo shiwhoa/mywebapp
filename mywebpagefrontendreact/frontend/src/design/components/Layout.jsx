@@ -12,6 +12,7 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import { brandName } from '../../content/profile';
 import { homePage, pages } from '../../content/navigation';
+import { pageTitle } from '../seo';
 
 const navigationItems = pages.map(({ path, label }) => [`/${path}`, label]);
 
@@ -22,7 +23,8 @@ routeTitles['/'] = routeTitles[`/${homePage}`];
 
 export default function Layout({ mode, setMode }) {
   const location = useLocation();
-  const [title, setTitle] = useState(routeTitles['/']);
+  // Heading comes straight from the address so it is right in the prerendered HTML too.
+  const title = routeTitles[location.pathname] || routeTitles['/'];
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -30,8 +32,9 @@ export default function Layout({ mode, setMode }) {
     localStorage.setItem('theme', mode);
   }, [mode]);
 
+  // Browser-tab title for the current page (e.g. "Experience · Shiva's Profile").
   useEffect(() => {
-    setTitle(routeTitles[location.pathname] || routeTitles['/']);
+    document.title = pageTitle(location.pathname.replace(/^\//, '') || homePage);
   }, [location.pathname]);
 
   const closeDrawer = () => setMobileOpen(false);

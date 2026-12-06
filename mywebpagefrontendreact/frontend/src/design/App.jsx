@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CssBaseline, ThemeProvider, createTheme } from '@mui/material';
 import Layout from './components/Layout';
@@ -7,10 +7,14 @@ import Experience from './pages/Experience';
 import Education from './pages/Education';
 import TechnicalSkills from './pages/TechnicalSkills';
 import Certifications from './pages/Certifications';
-import Resume from './pages/Resume';
+import ResumeStatic from './pages/ResumeStatic';
 import Contact from './pages/Contact';
 import { homePage, pages } from '../content/navigation';
 import './styles/App.css';
+
+// The Resume page's PDF viewer (react-pdf) only works in a browser and is large, so it is
+// loaded on demand there; the build-time prerender (import.meta.env.SSR) uses a plain version.
+const Resume = import.meta.env.SSR ? ResumeStatic : lazy(() => import('./pages/Resume'));
 
 // Which design page renders each address listed in content/navigation.js.
 const pageComponents = {
@@ -23,8 +27,9 @@ const pageComponents = {
   contact: Contact
 };
 
-function App() {
-  const [mode, setMode] = useState(() => localStorage.getItem('theme') || 'dark');
+// `Router`/`routerProps` let scripts/prerender.mjs render a given address at build time.
+function App({ Router = BrowserRouter, routerProps = {} }) {
+  const [mode, setMode] = useState(() => (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) || 'dark');
 
   const theme = useMemo(() => createTheme({
     palette: {
@@ -43,18 +48,18 @@ function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <BrowserRouter>
+      <Router {...routerProps}>
         <Routes>
           <Route element={<Layout mode={mode} setMode={setMode} />}>
             <Route index element={<Navigate to={`/${homePage}`} replace />} />
             {pages.filter(({ path }) => pageComponents[path]).map(({ path }) => {
               const Page = pageComponents[path];
-              return <Route key={path} path={path} element={<Page />} />;
+              return <Route key={path} path={path} element={<Suspense fallback={<ResumeStatic />}><Page /></Suspense>} />;
             })}
             <Route path="*" element={<Navigate to={`/${homePage}`} replace />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </Router>
     </ThemeProvider>
   );
 }

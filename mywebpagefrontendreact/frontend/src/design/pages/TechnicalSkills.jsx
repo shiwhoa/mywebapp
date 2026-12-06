@@ -8,7 +8,7 @@ export default function TechnicalSkills() {
       {skillGroups.map(([title, skills]) => (
         <Box className="pill-wrapper" key={title}>
           <Typography component="span" className="pill-title">{title}:</Typography>
-          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" className="pill-container">
+          <Stack direction="row" spacing={1} useFlexGap className="pill-container">
             {skills.map((skill) => (
               <Chip key={skill} label={skill} variant="outlined" />
             ))}

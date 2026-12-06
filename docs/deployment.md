@@ -81,13 +81,20 @@ flowchart TD
     Edge -->|yes| Serve["Serve cached copy"]
     Edge -->|no| Origin["Fetch from current Pages deployment"]
     Origin --> Match{"Path matches a file in dist/?"}
-    Match -->|"yes (assets, images, PDF)"| File["Serve that file"]
-    Match -->|"no (/experience, /about…)"| SPA["Serve index.html<br/>(single-page-app fallback)"]
-    SPA --> Router["React Router shows the page"]
+    Match -->|"/experience → experience.html"| Pre["Serve the prerendered page<br/>(full content in the HTML)"]
+    Match -->|"assets, images, PDF"| File["Serve that file"]
+    Match -->|"unknown path"| SPA["Serve index.html<br/>(single-page-app fallback)"]
+    Pre --> React["React takes over in the browser"]
+    SPA --> Router["React Router redirects to /about"]
 ```
 
-- **Page routes** like `/experience` aren't real files. Because `dist/` has no `404.html`,
-  Cloudflare Pages falls back to `index.html`, and React Router renders the right page.
+- **Page routes** like `/experience` are served from prerendered files (`experience.html`)
+  that `npm run build` creates, so search engines, AI crawlers and link previews see the
+  full content without running JavaScript. In the browser React then takes over as usual.
+  Unknown paths fall back to `index.html` (there is no `404.html`) and redirect to `/about`.
+- **Search engines:** `robots.txt` allows all crawlers and points to `sitemap.xml` (generated
+  at build time). Each page has its own title, description, canonical URL (`https://pshivak.com/...`),
+  link-preview tags, and Schema.org JSON-LD (`Person`, `ProfilePage`); text lives in `src/content/seo.js`.
 - **JavaScript and CSS** are built with content hashes in their names (`assets/index-D0TEa16E.js`),
   so each deploy has new file names and can never be confused with an old cached copy.
 - **Files in `public/`** (images, résumé PDF) keep the same names between deploys, and Cloudflare
