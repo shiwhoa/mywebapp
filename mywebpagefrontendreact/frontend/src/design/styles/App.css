@@ -716,6 +716,23 @@ button, input, textarea { font: inherit; }
 .stats-recent .stats-table th:not(:first-child),
 .stats-recent .stats-table td:not(:first-child) { text-align: left; }
 
+/* Visit locations (dot map) */
+.stats-dotmap-land { fill: var(--chart-track); }
+.stats-dotmap-borders { fill: none; stroke: var(--surface-color); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.stats-dotmap-dot {
+  fill: var(--chart-color);
+  fill-opacity: 0.75;
+  stroke: var(--surface-color);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  outline: none;
+  cursor: default;
+}
+.stats-dotmap-dot.is-active,
+.stats-dotmap-dot:focus-visible { fill-opacity: 1; stroke: var(--text-color); stroke-width: 2; }
+.stats-map-key svg { display: block; }
+.stats-places-table a { color: inherit; }
+
 /* Visitor map */
 .stats-map { margin-bottom: 16px; }
 .stats-map-plot { position: relative; margin-top: 8px; }

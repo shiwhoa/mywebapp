@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 
 // The map and its world data load only when this page shows stats.
 const WorldMap = lazy(() => import('../components/WorldMap'));
+const VisitorMap = lazy(() => import('../components/VisitorMap'));
 
 // Private visitor statistics (pshivak.com/stats), from Cloudflare Web Analytics via
 // functions/api/stats.js. Protected by Cloudflare Access; see docs/stats-page.md.
@@ -212,6 +213,11 @@ function VisitorDetails({ visitors }) {
         </Message>
       ) : (
         <>
+          {visitors.places?.length > 0 && (
+            <Suspense fallback={<div className="stats-card stats-map stats-empty">Loading map…</div>}>
+              <VisitorMap places={visitors.places} />
+            </Suspense>
+          )}
           <div className="stats-grid">
             <RankedList title="Networks / companies" rows={visitors.organizations} hint="No visits recorded yet" />
             <RankedList title="Cities" rows={visitors.cities} hint="No visits recorded yet" />
@@ -236,7 +242,7 @@ function VisitorDetails({ visitors }) {
                       <tr key={`${v.time}-${i}`}>
                         <td title={when(v.time)}>{ago(v.time)}</td>
                         <td>{v.organization || '–'}</td>
-                        <td>{v.place || '–'}</td>
+                        <td title={v.timezone ? `Time zone: ${v.timezone}` : undefined}>{v.place || '–'}</td>
                         <td>{v.page}</td>
                         <td>{[v.tag && `ref: ${v.tag}`, v.referrer].filter(Boolean).join(' · ') || 'Direct'}</td>
                         <td>{v.device}</td>

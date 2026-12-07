@@ -2,7 +2,9 @@
 //
 // What is stored (Workers Analytics Engine dataset bound as VISITS; kept ~3 months by Cloudflare):
 //   page path, network/company name of the connection (e.g. "Microsoft Corporation"), city,
-//   region, country, link tag (?ref=... or utm_source/utm_campaign), referrer host, device type.
+//   region, country, link tag (?ref=... or utm_source/utm_campaign), referrer host, device type,
+//   postal code, region code, time zone, and approximate coordinates. All location fields are
+//   Cloudflare's estimate from the connection (typically city / postal-area accuracy), not GPS.
 // What is NOT stored: IP addresses, cookies, full user agents or anything that identifies a person.
 //
 // Skipped: bots and scripts, the stats page and API, prefetches, and your own visits once you have
@@ -13,6 +15,12 @@
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|httpclient|go-http|java\/|node-fetch|axios|okhttp|facebookexternalhit|embedly|whatsapp|telegram|discord|slack/i;
 
 const clip = (v, n = 96) => String(v || '').slice(0, n);
+
+// Cloudflare gives coordinates as strings; keep valid numbers only (0 means unknown).
+const coord = (v, limit) => {
+  const n = Number.parseFloat(v);
+  return Number.isFinite(n) && Math.abs(n) <= limit ? Math.round(n * 1e4) / 1e4 : 0;
+};
 
 function tagOf(url) {
   const p = url.searchParams;
@@ -59,9 +67,13 @@ export async function onRequest(context) {
           clip(cf.country, 8), // blob5 country code
           tagOf(url), // blob6 link tag
           refererHost(request, url), // blob7 referrer host
-          device // blob8 device type
+          device, // blob8 device type
+          clip(cf.postalCode, 16), // blob9 postal / ZIP code
+          clip(cf.regionCode, 8), // blob10 region code (e.g. TX)
+          clip(cf.timezone, 48) // blob11 time zone
         ],
-        doubles: [1]
+        // double1 count, double2 latitude, double3 longitude (0, 0 = unknown)
+        doubles: [1, coord(cf.latitude, 90), coord(cf.longitude, 180)]
       });
     }
   } catch {

@@ -100,9 +100,10 @@ export default function Layout({ mode, setMode }) {
 
       <footer className="site-footer">
         <p>
-          Privacy: this site counts visits without cookies (page, approximate city, and the
-          network or company name of the connection). IP addresses are not stored, and visit
-          data is deleted after about 3 months.
+          Privacy: this site counts visits without cookies (page, approximate location such as
+          city and postal area as estimated from the connection, and the network or company
+          name of the connection). IP addresses are not stored, and visit data is deleted after
+          about 3 months.
         </p>
       </footer>
     </div>

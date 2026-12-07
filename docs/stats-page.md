@@ -13,9 +13,10 @@ last 24 hours, 7 days or 30 days:
 - **Page-load performance:** median page load, and Core Web Vitals at the 75th percentile
   (Largest Contentful Paint, Interaction to Next Paint, Cumulative Layout Shift) rated
   Good / Needs improvement / Poor with Google's thresholds
-- **Who's visiting** (recorded by the site itself, see below): networks / companies, cities,
-  tagged links (`?ref=...`), and a table of recent visits (when, network, place, landing page,
-  where they came from, device)
+- **Who's visiting** (recorded by the site itself, see below): a dot map of visit locations
+  (city / postal area, World or United States view), networks / companies, cities, tagged
+  links (`?ref=...`), and a table of recent visits (when, network, place with postal code,
+  landing page, where they came from, device)
 
 Only you can open it: it is protected by **Cloudflare Access** (sign-in with a one-time code
 sent to your email), and the data endpoint checks that sign-in itself as well. It is not in
@@ -64,6 +65,8 @@ Engine** dataset (free; Cloudflare keeps rows for about 3 months, then deletes t
 | Landing page | `/about` |
 | Network / company of the connection (`request.cf.asOrganization`) | `Microsoft Corporation`, `Comcast Cable Communications` |
 | City, region, country | `Houston`, `Texas`, `US` |
+| Postal code, region code, time zone | `77002`, `TX`, `America/Chicago` |
+| Approximate coordinates (4 decimals) | `29.7633, -95.3633` |
 | Link tag (`?ref=`, else `utm_campaign` / `utm_source`) | `acme` |
 | Referrer host (other sites only) | `www.linkedin.com` |
 | Device type | `Desktop` / `Mobile` / `Tablet` |
@@ -73,6 +76,20 @@ Engine** dataset (free; Cloudflare keeps rows for about 3 months, then deletes t
 `/api/*`, and your own visits once you have signed in to `/stats` (the Access
 `CF_Authorization` cookie). Only the first page of a visit is counted: moving between pages
 happens in the browser without a new page load.
+
+**How precise is the location?** All location fields are Cloudflare's estimate from the
+visitor's internet connection (IP geolocation), not GPS. It is usually right to the city and
+sometimes to the postal area; the coordinates are typically the centre of that city or postal
+area, not a street address. VPNs, corporate proxies and mobile networks can show another city
+(often the carrier's or company's hub). Finer location would need the browser's "share your
+location" prompt, which this site deliberately doesn't use.
+
+**Visit locations map:** one dot per city + postal area, sized by visits (dot area grows with
+visits), with a World / United States switch (it opens on United States when most located
+visits are there). Hover or tab to a dot for the place and count; "Show as table" lists every
+place with coordinates linked to OpenStreetMap. Code: `src/design/components/VisitorMap.jsx`
+(lazy-loaded; `us-atlas` state outlines). Visits recorded before 1.9.0 have no coordinates and
+don't appear on it.
 
 **Tagged links:** share `https://pshivak.com/?ref=acme` (or `/resume?ref=acme-recruiter`) in a
 job application or post, and visits from that link show under "Tagged links" and in the
