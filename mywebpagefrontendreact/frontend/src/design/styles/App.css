@@ -147,6 +147,17 @@ button, input, textarea { font: inherit; }
   padding: 18px 24px 64px;
 }
 
+.site-footer {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 24px 28px;
+  border-top: 1px solid var(--border-color);
+  color: var(--muted-text);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.site-footer p { margin: 0; max-width: 760px; }
+
 .about-section {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
@@ -695,6 +706,15 @@ button, input, textarea { font: inherit; }
 .stats-col:first-child .stats-tooltip { left: 0; transform: none; }
 .stats-tooltip.is-left { left: auto; right: 0; transform: none; }
 .stats-tooltip strong { color: var(--text-color); }
+
+/* Who's visiting */
+.stats-visitors { margin-top: 28px; }
+.stats-recent { margin-top: 16px; }
+.stats-recent-scroll { overflow-x: auto; margin-top: 8px; }
+.stats-recent .stats-table { min-width: 640px; }
+.stats-recent .stats-table td { white-space: nowrap; }
+.stats-recent .stats-table th:not(:first-child),
+.stats-recent .stats-table td:not(:first-child) { text-align: left; }
 
 /* Visitor map */
 .stats-map { margin-bottom: 16px; }

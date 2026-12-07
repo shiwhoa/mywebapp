@@ -97,6 +97,14 @@ export default function Layout({ mode, setMode }) {
       <main className="page-content">
         <Outlet />
       </main>
+
+      <footer className="site-footer">
+        <p>
+          Privacy: this site counts visits without cookies (page, approximate city, and the
+          network or company name of the connection). IP addresses are not stored, and visit
+          data is deleted after about 3 months.
+        </p>
+      </footer>
     </div>
   );
 }

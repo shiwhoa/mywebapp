@@ -108,9 +108,15 @@ flowchart TD
 ## Pages Functions
 
 Files in `mywebpagefrontendreact/frontend/functions/` are deployed with the site as
-Cloudflare Pages Functions (server-side code at the edge). The only one is
-`functions/api/stats.js`, which serves the private stats page; its settings (API token, Access
-details) are encrypted variables in the Pages project. See [stats-page.md](stats-page.md).
+Cloudflare Pages Functions (server-side code at the edge):
+
+- `functions/api/stats.js` serves the private stats page; its settings (API token, Access
+  details) are encrypted variables in the Pages project.
+- `functions/_middleware.js` records visitor details (page, network/company, city, link tag)
+  in a Workers Analytics Engine dataset through the `VISITS` binding.
+
+`dist/_routes.json` (generated at build time) limits Functions to page URLs and `/api/*`, so
+images, scripts and the résumé PDF are served as plain static files. See [stats-page.md](stats-page.md).
 
 ## How the scripts confirm a deploy
 

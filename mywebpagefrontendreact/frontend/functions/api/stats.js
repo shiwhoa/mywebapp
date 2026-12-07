@@ -13,6 +13,8 @@
 //   ACCESS_TEAM_DOMAIN   e.g. "yourteam.cloudflareaccess.com"
 //   ACCESS_AUD           the Access application's "Application Audience (AUD) Tag"
 //   CF_SITE_TAG          optional: Web Analytics site tag (limits stats to one site)
+// Binding (Settings → Bindings): Analytics Engine dataset "pshivak_visits" bound as VISITS, used by
+// functions/_middleware.js to record visitor details. VISITS_DATASET overrides the dataset name.
 
 const GRAPHQL = 'https://api.cloudflare.com/client/v4/graphql';
 const REQUIRED = ['CF_API_TOKEN', 'CF_ACCOUNT_ID', 'ACCESS_TEAM_DOMAIN', 'ACCESS_AUD'];
@@ -99,6 +101,55 @@ const performanceQueries = {
   cls: (filter) => `query Cls($account: string!) { viewer { accounts(filter: { accountTag: $account }) {
     rumWebVitalsEventsAdaptiveGroups(filter: ${filter}, limit: 1) { count quantiles { cumulativeLayoutShiftP75 } } } } }`
 };
+
+// ---------- Visitor details (Workers Analytics Engine, written by functions/_middleware.js) ----------
+// Blobs: 1 page, 2 network/company, 3 city, 4 region, 5 country, 6 link tag, 7 referrer, 8 device.
+
+const DATASET = 'pshivak_visits';
+
+async function sql(env, query) {
+  const resp = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/analytics_engine/sql`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.CF_API_TOKEN}` },
+    body: query
+  });
+  const text = await resp.text();
+  if (!resp.ok) throw new Error(text.slice(0, 300) || `HTTP ${resp.status}`);
+  return JSON.parse(text).data || [];
+}
+
+async function visitorDetails(env, days) {
+  const dataset = /^[a-z0-9_]+$/i.test(env.VISITS_DATASET || '') ? env.VISITS_DATASET : DATASET;
+  const since = `timestamp > NOW() - INTERVAL '${days}' DAY`;
+  const top = (expr, alias, limit = 12) =>
+    `SELECT ${expr}, SUM(_sample_interval) AS visits FROM ${dataset} WHERE ${since} AND ${alias} != '' GROUP BY ${alias} ORDER BY visits DESC LIMIT ${limit} FORMAT JSON`;
+  try {
+    const [orgs, cities, tags, recent] = await Promise.all([
+      sql(env, top('blob2 AS org', 'org')),
+      sql(env, `SELECT blob3 AS city, blob4 AS region, blob5 AS country, SUM(_sample_interval) AS visits FROM ${dataset} WHERE ${since} AND blob3 != '' GROUP BY city, region, country ORDER BY visits DESC LIMIT 12 FORMAT JSON`),
+      sql(env, top('blob6 AS tag', 'tag')),
+      sql(env, `SELECT timestamp, blob1 AS page, blob2 AS org, blob3 AS city, blob4 AS region, blob5 AS country, blob6 AS tag, blob7 AS referrer, blob8 AS device FROM ${dataset} WHERE ${since} ORDER BY timestamp DESC LIMIT 30 FORMAT JSON`)
+    ]);
+    const n = (v) => Number(v) || 0;
+    const place = (r) => [r.city, r.region && r.region !== r.city ? r.region : '', r.country && countryName(r.country)].filter(Boolean).join(', ');
+    return {
+      organizations: orgs.map((r) => ({ name: r.org, visits: n(r.visits) })),
+      cities: cities.map((r) => ({ name: place(r), visits: n(r.visits) })),
+      tags: tags.map((r) => ({ name: r.tag, visits: n(r.visits) })),
+      recent: recent.map((r) => ({
+        time: String(r.timestamp).replace(' ', 'T') + (String(r.timestamp).endsWith('Z') ? '' : 'Z'),
+        page: r.page,
+        organization: r.org,
+        place: place(r),
+        tag: r.tag,
+        referrer: friendly(r.referrer),
+        device: r.device
+      }))
+    };
+  } catch (e) {
+    return { error: String(e.message || e).slice(0, 300) };
+  }
+}
 
 async function graphql(env, query) {
   const resp = await fetch(GRAPHQL, {
@@ -200,9 +251,10 @@ export async function onRequestGet({ request, env }) {
 
   let a;
   let perf;
+  let visitors;
   try {
     // If Cloudflare ever rejects the test-browser exclusion, fall back to unfiltered numbers.
-    [a, perf] = await load(true).catch(() => load(false));
+    [[a, perf], visitors] = await Promise.all([load(true).catch(() => load(false)), visitorDetails(env, days)]);
   } catch (e) {
     return json({ error: 'analytics_api', details: e.details || [String(e.message)], status: e.status }, 502);
   }
@@ -221,6 +273,7 @@ export async function onRequestGet({ request, env }) {
     browsers: rows(a.browsers, 'userAgentBrowser', friendly, (n) => EXCLUDE_BROWSERS.includes(n)),
     os: rows(a.os, 'userAgentOS', friendly),
     devices: rows(a.devices, 'deviceType', friendly),
-    performance: perf
+    performance: perf,
+    visitors
   });
 }

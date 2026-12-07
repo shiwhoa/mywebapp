@@ -6,6 +6,7 @@
 //   dist/index.html                             the home page (same content as /about)
 //   dist/sitemap.xml                            list of pages for search engines
 //   dist/llms.txt                               plain-text summary for AI assistants (llmstxt.org)
+//   dist/_routes.json                           which URLs run Cloudflare Pages Functions
 //
 // Cloudflare Pages serves dist/experience.html at /experience. In the browser the
 // React app then takes over exactly as before.
@@ -60,5 +61,11 @@ await writeFile(
 
 await writeFile(path.join(dist, 'llms.txt'), llmsText());
 
+// Cloudflare Pages Functions run only for these URLs: the pages (visit counting in
+// functions/_middleware.js) and /api/*. Images, scripts and PDFs are served without them,
+// which keeps well inside the free Functions allowance.
+const routes = { version: 1, include: ['/', ...written.map((p) => `/${p}`), '/api/*'], exclude: [] };
+await writeFile(path.join(dist, '_routes.json'), `${JSON.stringify(routes, null, 2)}\n`);
+
 await rm(ssrDir, { recursive: true, force: true });
-console.log(`prerendered ${written.length} pages (${written.join(', ')}) + index.html + sitemap.xml + llms.txt`);
+console.log(`prerendered ${written.length} pages (${written.join(', ')}) + index.html + sitemap.xml + llms.txt + _routes.json`);

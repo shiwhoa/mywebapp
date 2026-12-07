@@ -27,6 +27,7 @@ src/
   index.jsx             Browser entry point
   entry-server.jsx      Build-time entry used to prerender pages (not shipped to browsers)
 functions/
+  _middleware.js        Records visitor details (no IPs or cookies) on each page load
   api/stats.js          Cloudflare Pages Function behind the private /stats page (docs/stats-page.md)
 ```
 

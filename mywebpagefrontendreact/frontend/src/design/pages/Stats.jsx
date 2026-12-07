@@ -110,17 +110,17 @@ function TrafficChart({ data }) {
 }
 
 // Ranked list: name, bar and figure per row (bars share one scale within the card).
-function RankedList({ title, rows, emptyName = 'Unknown' }) {
+function RankedList({ title, rows, emptyName = 'Unknown', hint }) {
   const max = Math.max(1, ...rows.map((r) => r.visits));
   return (
     <section className="stats-card">
       <h2 className="stats-card-title">{title}</h2>
       {rows.length === 0 ? (
-        <p className="stats-empty">No data yet</p>
+        <p className="stats-empty">{hint || 'No data yet'}</p>
       ) : (
         <ol className="stats-ranked">
           {rows.map((r) => (
-            <li key={r.name || emptyName} title={`${r.name || emptyName}: ${fmt(r.visits)} visits, ${fmt(r.views)} page views`}>
+            <li key={r.name || emptyName} title={`${r.name || emptyName}: ${fmt(r.visits)} visits${r.views == null ? '' : `, ${fmt(r.views)} page views`}`}>
               <span className="stats-ranked-name">{r.name || emptyName}</span>
               <span className="stats-ranked-track"><span style={{ width: `${(r.visits / max) * 100}%` }} /></span>
               <span className="stats-ranked-value">{fmt(r.visits)}</span>
@@ -182,6 +182,78 @@ function Performance({ perf }) {
         Ratings use Google's Core Web Vitals thresholds at the 75th percentile.
       </p>
       {errors.length > 0 && <pre className="stats-details">Cloudflare said: {[...new Set(errors)].join('\n')}</pre>}
+    </section>
+  );
+}
+
+const ago = (iso) => {
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (!(mins >= 0)) return '';
+  if (mins < 60) return `${mins} min ago`;
+  if (mins < 48 * 60) return `${Math.round(mins / 60)} h ago`;
+  return `${Math.round(mins / 1440)} days ago`;
+};
+const when = (iso) =>
+  new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+// Visitor details recorded by functions/_middleware.js (no IP addresses or cookies).
+function VisitorDetails({ visitors }) {
+  if (!visitors) return null;
+  return (
+    <section className="stats-visitors">
+      <h2 className="stats-section-title">Who's visiting</h2>
+      {visitors.error ? (
+        <Message title="Visitor details not available yet">
+          <p>
+            They start appearing after the first visits once the <code>VISITS</code> Analytics Engine binding is
+            set up (see <code>docs/stats-page.md</code>).
+          </p>
+          <pre className="stats-details">{visitors.error}</pre>
+        </Message>
+      ) : (
+        <>
+          <div className="stats-grid">
+            <RankedList title="Networks / companies" rows={visitors.organizations} hint="No visits recorded yet" />
+            <RankedList title="Cities" rows={visitors.cities} hint="No visits recorded yet" />
+            <RankedList
+              title="Tagged links"
+              rows={visitors.tags}
+              hint="None yet. Share links like pshivak.com/?ref=acme to see which ones bring visitors."
+            />
+          </div>
+          <div className="stats-card stats-recent">
+            <h2 className="stats-card-title">Recent visits</h2>
+            {visitors.recent.length === 0 ? (
+              <p className="stats-empty">No visits recorded yet</p>
+            ) : (
+              <div className="stats-recent-scroll">
+                <table className="stats-table">
+                  <thead>
+                    <tr><th>When</th><th>Network / company</th><th>Place</th><th>Landing page</th><th>From</th><th>Device</th></tr>
+                  </thead>
+                  <tbody>
+                    {visitors.recent.map((v, i) => (
+                      <tr key={`${v.time}-${i}`}>
+                        <td title={when(v.time)}>{ago(v.time)}</td>
+                        <td>{v.organization || '–'}</td>
+                        <td>{v.place || '–'}</td>
+                        <td>{v.page}</td>
+                        <td>{[v.tag && `ref: ${v.tag}`, v.referrer].filter(Boolean).join(' · ') || 'Direct'}</td>
+                        <td>{v.device}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+          <p className="stats-note">
+            One row per visit (the first page someone opens). Network names come from the connection, so office
+            networks often show the company and home or mobile connections show the internet provider. Your own
+            visits are skipped once you've signed in here. No IP addresses or cookies are stored.
+          </p>
+        </>
+      )}
     </section>
   );
 }
@@ -287,6 +359,8 @@ export default function Stats() {
             <RankedList title="Operating systems" rows={data.os} />
           </div>
           <p className="stats-note">Lists show visits. Source: Cloudflare Web Analytics (privacy-friendly, no cookies; bots excluded). Times in UTC.</p>
+
+          <VisitorDetails visitors={data.visitors} />
         </div>
       )}
     </section>
