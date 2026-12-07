@@ -118,6 +118,41 @@ async function sql(env, query) {
   return JSON.parse(text).data || [];
 }
 
+// ---------- Bot or human (best guess for each recent visit) ----------
+// Bots send normal browser labels, so this looks at the network and the pattern instead:
+//  - cloud / hosting / proxy networks are servers, not people at home or work;
+//  - a real visitor produces one row per visit (moving between pages happens in the browser),
+//    so several rows from the same network and place within a minute is a crawler;
+//  - networks that are both an employer and a cloud (Microsoft, IBM...) stay "Unsure".
+const HOSTING = /amazon|aws|google llc|google cloud|alibaba|tencent|ucloud|huawei cloud|digitalocean|oracle|ovh|hetzner|linode|akamai|vultr|choopa|contabo|leaseweb|scaleway|dedibox|m247|datacamp|quadranet|colocrossing|zenlayer|psychz|g-core|gcore|cloudflare|fastly|hosting|host\b|dmzhost|datacenter|data center|data centre|server|\bvps\b|cloud|ip space|subnet|collyer quay|wivacom|hostinger|ionos|1&1|kamatera|cogent|hurricane electric|private layer|packethub|cdn77|datapacket|tzulo|clouvider|hostroyale|frantech|buyvm|servers?\.com|vpn|proxy|tor exit/i;
+const MIXED = /microsoft|ibm|apple inc|meta platforms|facebook/i;
+
+function classify(recent) {
+  const t = (r) => Date.parse(r.time);
+  const same = (a, b) => a.organization === b.organization && a.place === b.place;
+  const near = (a, b, ms) => Math.abs(t(a) - t(b)) <= ms;
+  // Rows that are part of a burst (another load from the same source within a minute)...
+  const inBurst = recent.map((r, i) => recent.some((o, j) => j !== i && same(o, r) && near(o, r, 60000)));
+  return recent.map((r, i) => {
+    if (/^setup-test/i.test(r.tag || '')) return { kind: 'test', reason: 'Setup test visit' };
+    const org = r.organization || '';
+    if (HOSTING.test(org)) return { kind: 'bot', reason: `${org || 'This network'} is a cloud / hosting / proxy network` };
+    if (inBurst[i]) return { kind: 'bot', reason: 'Several page loads from the same network and place within a minute (crawler pattern)' };
+    // ...and everything from that source in the surrounding 15 minutes.
+    if (recent.some((o, j) => inBurst[j] && same(o, r) && near(o, r, 15 * 60000))) {
+      return { kind: 'bot', reason: 'Same network and place as a crawler burst a few minutes away' };
+    }
+    if (MIXED.test(org)) return { kind: 'unsure', reason: `${org} is both an office network and a cloud provider` };
+    if (!org) return { kind: 'unsure', reason: 'No network name' };
+    return { kind: 'human', reason: `${org} is a home, mobile or office internet provider, single page load` };
+  });
+}
+
+const withVerdicts = (recent) => {
+  const verdicts = classify(recent);
+  return recent.map((r, i) => ({ ...r, verdict: verdicts[i].kind, verdictReason: verdicts[i].reason }));
+};
+
 async function visitorDetails(env, days) {
   const dataset = /^[a-z0-9_]+$/i.test(env.VISITS_DATASET || '') ? env.VISITS_DATASET : DATASET;
   const since = `timestamp > NOW() - INTERVAL '${days}' DAY`;
@@ -146,7 +181,7 @@ async function visitorDetails(env, days) {
       places: places
         .map((r) => ({ name: fine(r), city: r.city, postal: r.postal, country: r.country, lat: n(r.lat), lon: n(r.lon), visits: n(r.visits) }))
         .filter((p) => p.lat || p.lon),
-      recent: recent.map((r) => ({
+      recent: withVerdicts(recent.map((r) => ({
         time: String(r.timestamp).replace(' ', 'T') + (String(r.timestamp).endsWith('Z') ? '' : 'Z'),
         page: r.page,
         organization: r.org,
@@ -157,7 +192,7 @@ async function visitorDetails(env, days) {
         tag: r.tag,
         referrer: friendly(r.referrer),
         device: r.device
-      }))
+      })))
     };
   } catch (e) {
     return { error: String(e.message || e).slice(0, 300) };

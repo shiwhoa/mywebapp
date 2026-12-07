@@ -197,6 +197,9 @@ const ago = (iso) => {
 const when = (iso) =>
   new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+// Best guess from functions/api/stats.js (network type and crawl pattern); reason on hover.
+const VERDICTS = { human: 'Human', bot: 'Bot', unsure: 'Unsure', test: 'Test' };
+
 // Visitor details recorded by functions/_middleware.js (no IP addresses or cookies).
 function VisitorDetails({ visitors }) {
   if (!visitors) return null;
@@ -235,12 +238,15 @@ function VisitorDetails({ visitors }) {
               <div className="stats-recent-scroll">
                 <table className="stats-table">
                   <thead>
-                    <tr><th>When</th><th>Network / company</th><th>Place</th><th>Landing page</th><th>From</th><th>Device</th></tr>
+                    <tr><th>When</th><th>Bot or human</th><th>Network / company</th><th>Place</th><th>Landing page</th><th>From</th><th>Device</th></tr>
                   </thead>
                   <tbody>
                     {visitors.recent.map((v, i) => (
                       <tr key={`${v.time}-${i}`}>
                         <td title={when(v.time)}>{ago(v.time)}</td>
+                        <td title={v.verdictReason}>
+                          {v.verdict && <span className={`stats-verdict is-${v.verdict}`}>{VERDICTS[v.verdict]}</span>}
+                        </td>
                         <td>{v.organization || '–'}</td>
                         <td title={v.timezone ? `Time zone: ${v.timezone}` : undefined}>{v.place || '–'}</td>
                         <td>{v.page}</td>
@@ -254,6 +260,8 @@ function VisitorDetails({ visitors }) {
             )}
           </div>
           <p className="stats-note">
+            "Bot or human" is a best guess (hover it for the reason): cloud and hosting networks, and
+            several page loads from one place within a minute, are marked Bot.
             One row per visit (the first page someone opens). Network names come from the connection, so office
             networks often show the company and home or mobile connections show the internet provider. Your own
             visits are skipped once you've signed in here. No IP addresses or cookies are stored.

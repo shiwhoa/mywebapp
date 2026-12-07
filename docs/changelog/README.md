@@ -6,6 +6,7 @@ All notable changes are recorded in this folder using [Keep a Changelog](https:/
 
 ## Releases
 
+- [1.9.1](./v1.9.1.md) — 2026-12-07
 - [1.9.0](./v1.9.0.md) — 2026-12-07
 - [1.8.0](./v1.8.0.md) — 2026-12-07
 - [1.7.0](./v1.7.0.md) — 2026-12-07

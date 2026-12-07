@@ -112,6 +112,19 @@ place with coordinates linked to OpenStreetMap. Code: `src/design/components/Vis
 (lazy-loaded; `us-atlas` state outlines). Visits recorded before 1.9.0 have no coordinates and
 don't appear on it.
 
+**Bot or human:** each recent visit gets a best-guess label (hover it for the reason), worked
+out in `functions/api/stats.js`:
+
+| Label | When |
+|---|---|
+| Bot | The network is a cloud / hosting / proxy provider (Amazon, Google, Alibaba, Tencent, DigitalOcean, Contabo...), or the same network and place loaded several pages within a minute (a real visitor makes one row per visit, since moving between pages happens in the browser); nearby rows from that source are marked too |
+| Human | A home, mobile or office internet provider (Comcast, T-Mobile, Chunghwa...) with a single page load |
+| Unsure | Networks that are both an employer and a cloud (Microsoft, IBM, Apple, Meta), or no network name |
+| Test | Visits tagged `setup-test...` |
+
+Bots send normal browser labels, so this is a heuristic, not proof. A new site gets many
+scanner visits from data centres; those rows are shown dimmed.
+
 **Tagged links:** share `https://pshivak.com/?ref=acme` (or `/resume?ref=acme-recruiter`) in a
 job application or post, and visits from that link show under "Tagged links" and in the
 "From" column. Use short, lowercase tags without personal data.

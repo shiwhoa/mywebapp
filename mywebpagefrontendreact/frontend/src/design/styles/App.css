@@ -712,9 +712,23 @@ button, input, textarea { font: inherit; }
 .stats-recent { margin-top: 16px; }
 .stats-recent-scroll { overflow-x: auto; margin-top: 8px; }
 .stats-recent .stats-table { min-width: 640px; }
+.stats-recent .stats-table th,
 .stats-recent .stats-table td { white-space: nowrap; }
 .stats-recent .stats-table th:not(:first-child),
 .stats-recent .stats-table td:not(:first-child) { text-align: left; }
+
+.stats-verdict {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted-text);
+}
+.stats-verdict.is-human { color: var(--text-color); border-color: var(--chart-color); }
+.stats-verdict.is-bot { opacity: 0.75; }
+.stats-recent tr:has(.stats-verdict.is-bot) td { color: var(--muted-text); }
 
 /* Visit locations (dot map) */
 .stats-dotmap-land { fill: var(--chart-track); }
