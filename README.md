@@ -49,8 +49,17 @@ The production output is written to `dist/`. The build also prerenders every pag
 
 ## Visitor stats
 
-Private visitor statistics at https://pshivak.com/stats (Cloudflare Web Analytics, behind
-Cloudflare Access so only you can open it). Setup and how it works: [docs/stats-page.md](docs/stats-page.md).
+Private visitor statistics at https://pshivak.com/stats, behind Cloudflare Access so only you
+can open it:
+
+- **Traffic** (Cloudflare Web Analytics): visits and page views over time, a world map and list
+  of countries, referrers, pages, devices, browsers, operating systems, and page-load
+  performance (Core Web Vitals).
+- **Who's visiting** (recorded by the site, no IPs or cookies): a dot map of visit locations
+  (city / postal area), networks or companies (e.g. a recruiter's office network), cities,
+  tagged links such as `https://pshivak.com/?ref=acme`, and a table of recent visits.
+
+Setup, privacy details and troubleshooting: [docs/stats-page.md](docs/stats-page.md).
 
 ## Search engines (SEO)
 

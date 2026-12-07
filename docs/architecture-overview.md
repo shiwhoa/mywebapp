@@ -92,11 +92,13 @@ flowchart LR
     GitHub -->|npm run build| Pages[Cloudflare Pages]
     Pages --> Domain["pshivak.com / www.pshivak.com"]
     Domain --> Browser[Desktop or mobile browser]
+    Pages -.->|Pages Functions| Stats["Private /stats page<br/>(Cloudflare Access)"]
 ```
 
 - Each portfolio URL is served from its prerendered HTML file, so crawlers and link previews see full content without JavaScript; unknown paths fall back to `index.html`.
 - Full details of the GitHub → Cloudflare pipeline, caching and troubleshooting: [deployment.md](deployment.md).
 - The résumé is rendered in the page with PDF.js (react-pdf), so it displays even where the browser's PDF viewer is off.
 - Formspree handles the contact form without a local backend.
+- Two small Cloudflare Pages Functions power the private stats page: a visit logger (no IPs or cookies) and the stats API. See [stats-page.md](stats-page.md).
 - Below `1100px` wide the top navigation is replaced by a menu button that opens an MUI drawer.
 - Safe-area and dynamic viewport CSS support modern Android and iOS browsers.

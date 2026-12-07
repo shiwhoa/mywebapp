@@ -20,7 +20,8 @@ src/
     faq.js              Q&A for AI assistants, published only in llms.txt (pulls facts from the other files)
   design/               How the site looks. Imports content and renders it.
     App.jsx             MUI theme and routes (one route per page in content/navigation.js)
-    components/         Layout (header, nav, page headings), RichText, WorldMap (stats page)
+    components/         Layout (header, nav, page headings, privacy footer), RichText,
+                        WorldMap and VisitorMap (stats page maps, lazy-loaded)
     pages/              One component per page; no hard-coded text
     styles/             App.css, index.css
     seo.js              Builds each page's <head> tags and Schema.org JSON-LD from content
@@ -86,7 +87,8 @@ Custom CSS controls fixed navigation, page layout, profile cards, safe areas, an
 2. `vite build --ssr src/entry-server.jsx --outDir dist-ssr`: a Node version of the app.
 3. `node scripts/prerender.mjs`: renders every page in `content/navigation.js` (with its MUI
    styles) into `dist/<page>.html`, writes the home page to `dist/index.html`, generates
-   `dist/sitemap.xml` and `dist/llms.txt`, and deletes `dist-ssr/`.
+   `dist/sitemap.xml`, `dist/llms.txt` and `dist/_routes.json` (which URLs run Pages
+   Functions: the pages and `/api/*`), and deletes `dist-ssr/`.
 
 The prerendered HTML includes the page content, title, description, canonical URL, Open Graph /
 Twitter tags and JSON-LD, so crawlers don't need JavaScript. In the browser `index.jsx` renders
@@ -113,6 +115,7 @@ No API proxy or backend service is configured.
 - MUI Icons 9.6
 - react-pdf 9.2 (PDF.js) for the résumé viewer
 - Emotion React and Styled (plus `@emotion/server` and `@emotion/cache`, build-time only, for prerendered styles)
+- d3-geo, topojson-client, world-atlas and us-atlas for the stats page maps (loaded only on `/stats`)
 - Vite 5.4
 - Vitest 2.1
 - Testing Library

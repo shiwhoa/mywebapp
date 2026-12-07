@@ -112,8 +112,10 @@ Cloudflare Pages Functions (server-side code at the edge):
 
 - `functions/api/stats.js` serves the private stats page; its settings (API token, Access
   details) are encrypted variables in the Pages project.
-- `functions/_middleware.js` records visitor details (page, network/company, city, link tag)
-  in a Workers Analytics Engine dataset through the `VISITS` binding.
+- `functions/_middleware.js` records visitor details (page, network/company, city, postal
+  area, approximate coordinates, link tag) in a Workers Analytics Engine dataset through the
+  `VISITS` binding. Analytics Engine must be enabled on the account, or the deploy's
+  "publish Functions" step fails (the build itself succeeds).
 
 `dist/_routes.json` (generated at build time) limits Functions to page URLs and `/api/*`, so
 images, scripts and the résumé PDF are served as plain static files. See [stats-page.md](stats-page.md).

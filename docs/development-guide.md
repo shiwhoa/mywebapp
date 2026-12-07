@@ -48,7 +48,7 @@ Test at least one Android and one iOS viewport:
 |---|---|
 | `npm test` | Run Vitest once |
 | `npm run dev` | Start Vite on port 3000 |
-| `npm run build` | Create `dist/`: browser bundle, a prerendered HTML file per page, and `sitemap.xml` |
+| `npm run build` | Create `dist/`: browser bundle, a prerendered HTML file per page, `sitemap.xml`, `llms.txt` and `_routes.json` |
 | `npm run preview` | Preview the production build |
 
 ## Editing content

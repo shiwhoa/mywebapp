@@ -18,8 +18,9 @@ last 24 hours, 7 days or 30 days:
   links (`?ref=...`), and a table of recent visits (when, network, place with postal code,
   landing page, where they came from, device)
 
-Only you can open it: it is protected by **Cloudflare Access** (sign-in with a one-time code
-sent to your email), and the data endpoint checks that sign-in itself as well. It is not in
+Only you can open it: it is protected by **Cloudflare Access** (sign in with your Cloudflare
+account, or a one-time code emailed to you), and the data endpoint checks that sign-in itself
+as well. It is not in
 the menu or sitemap, `robots.txt` disallows it, and the page is marked `noindex`.
 
 ## How it works
@@ -32,6 +33,7 @@ sequenceDiagram
     participant Page as /stats page
     participant Fn as /api/stats (Pages Function)
     participant GQL as Cloudflare Analytics API
+    participant AE as Analytics Engine
 
     You->>Access: Open pshivak.com/stats
     Access->>You: Sign-in (email one-time code), once per session
@@ -40,13 +42,32 @@ sequenceDiagram
     Fn->>Fn: Verify Access token (signature, audience, issuer, expiry)
     Fn->>GQL: Query Web Analytics (API token, server-side only)
     GQL-->>Fn: Visits, page views, breakdowns
+    Fn->>AE: Query visitor details (Analytics Engine SQL API, same token)
+    AE-->>Fn: Networks, places, tags, recent visits
     Fn-->>Page: JSON (no-store)
-    Page-->>You: Charts and lists
+    Page-->>You: Charts, maps and lists
+```
+
+Visitor details are written separately, on every page load of the public site:
+
+```mermaid
+sequenceDiagram
+    participant V as Visitor (browser)
+    participant MW as functions/_middleware.js
+    participant AE as Analytics Engine (pshivak_visits)
+    participant Site as Static page
+
+    V->>MW: GET pshivak.com/about?ref=acme
+    MW->>MW: Skip bots, prefetches, /stats, signed-in owner
+    MW->>AE: writeDataPoint (page, network, city, postal, coordinates, tag, referrer, device)
+    MW->>Site: next()
+    Site-->>V: Prerendered page (logging never blocks it)
 ```
 
 | Piece | File |
 |---|---|
 | Page | `src/design/pages/Stats.jsx` (styles under "Private stats page" in `App.css`) |
+| Visit locations map | `src/design/components/VisitorMap.jsx` (lazy-loaded; dot map with World / United States views; `us-atlas` state outlines) |
 | World map | `src/design/components/WorldMap.jsx` (lazy-loaded; `d3-geo`, `topojson-client`, `world-atlas` 110m outlines; colors `--map-0`…`--map-4` in `App.css`) |
 | Data endpoint | `functions/api/stats.js` (Cloudflare Pages Function; deployed automatically with the site) |
 | Hidden-page registration | `hiddenPages` in `src/content/navigation.js` |
@@ -143,7 +164,9 @@ Workers & Pages → mywebapp → Metrics → Web Analytics → Enable.
    - `www.pshivak.com` / `stats`
    - `www.pshivak.com` / `api/stats`
 5. Add a policy: name `Only me`, action **Allow**, include **Emails** → your email address.
-6. Login method: **One-time PIN** (default) is fine.
+6. Login methods: leave **Accept all available identity providers** on. The login page then
+   offers **Cloudflare** (sign in with your Cloudflare account) and, if enabled under Zero
+   Trust → Settings → Authentication, a **One-time PIN** sent to your email.
 7. Save. Open the application again and copy its **Application Audience (AUD) Tag**
    (Overview / Basic information).
 8. Note your **team domain**: Zero Trust → **Settings** → team name and domain
@@ -162,17 +185,23 @@ Workers & Pages → **mywebapp** → **Settings** → **Variables and Secrets** 
 | `ACCESS_AUD` | Text | the AUD tag from step 3 |
 | `CF_SITE_TAG` | Text, optional | Web Analytics site tag, only if the account has more than one analytics site |
 
-### 5. Analytics Engine binding (visitor details)
+### 5. Analytics Engine (visitor details)
 
-Workers & Pages → **mywebapp** → **Settings** → **Bindings** → **Add** → **Analytics Engine**:
-variable name `VISITS`, dataset `pshivak_visits` (Production). The dataset is created
-automatically on the first write.
+1. Enable it once for the account: Storage & databases → **Analytics Engine** → **Enable**
+   (free). Without this, deployments fail with *"Failed to publish your Function... You need
+   to enable Analytics Engine"*.
+2. Workers & Pages → **mywebapp** → **Settings** → **Bindings** → **Add** → **Analytics engine**:
+   variable name `VISITS`, dataset `pshivak_visits` (Production). The dataset is created
+   automatically on the first write.
 
 ### 6. Redeploy
 
 Settings only apply to new deployments: Deployments → latest → **Retry deployment**, or push any change.
 
-Then open `https://pshivak.com/stats`, sign in with the code emailed to you, and the stats appear.
+Then open `https://pshivak.com/stats`, sign in, and the stats appear. To check visitor
+details end to end, open `https://pshivak.com/about?ref=setup-test` in a browser where you are
+**not** signed in (e.g. a private window); within a minute it shows under "Tagged links" and
+on the map.
 
 ## Troubleshooting
 
@@ -182,6 +211,8 @@ Then open `https://pshivak.com/stats`, sign in with the code emailed to you, and
 | Sign in required | Opened without Access (e.g. `mywebapp-77a.pages.dev/stats`) or the Access app is missing a hostname/path from step 3, or `ACCESS_AUD` / `ACCESS_TEAM_DOMAIN` don't match |
 | Couldn't load stats from Cloudflare (with details) | The API token lacks **Account Analytics: Read**, belongs to another account, or `CF_ACCOUNT_ID` is wrong |
 | All zeros | Web Analytics was only just enabled, or no visits yet in the chosen range; data appears after the next deploy and real visits |
+| Deployment fails: "Failed to publish your Function ... You need to enable Analytics Engine" | Analytics Engine isn't enabled on the account (step 5.1); enable it, then **Retry deployment** |
+| Your own visits appear in "Who's visiting" | That browser isn't signed in to `/stats` (e.g. your phone). Sign in there once, or ignore those rows (often your home ISP or mobile carrier) |
 | "Visitor details not available yet" | The `VISITS` binding (step 5) is missing, the site wasn't redeployed after adding it, or nobody has visited since; the message under it shows Cloudflare's error |
 | A performance tile says "Not available" with "Cloudflare said: ..." | Cloudflare rejected that metric's field name (each metric is fetched separately so the rest still works). The message names the field; update it in `performanceQueries` in `functions/api/stats.js` |
 
