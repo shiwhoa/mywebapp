@@ -5,7 +5,8 @@ last 24 hours, 7 days or 30 days:
 
 - **Visits and page views over time** (switch between the two on the chart; hover for exact
   numbers; "Show as table" for the data)
-- **Where visitors are from:** countries
+- **Where visitors are from:** a world map shaded by visits (hover a country for its numbers;
+  "Show as table" lists every country) plus a top-10 countries list
 - **How they found you:** referrers (LinkedIn, Google, GitHub, direct...)
 - **Which pages they view**
 - **Devices, browsers and operating systems**
@@ -42,6 +43,7 @@ sequenceDiagram
 | Piece | File |
 |---|---|
 | Page | `src/design/pages/Stats.jsx` (styles under "Private stats page" in `App.css`) |
+| World map | `src/design/components/WorldMap.jsx` (lazy-loaded; `d3-geo`, `topojson-client`, `world-atlas` 110m outlines; colors `--map-0`…`--map-4` in `App.css`) |
 | Data endpoint | `functions/api/stats.js` (Cloudflare Pages Function; deployed automatically with the site) |
 | Hidden-page registration | `hiddenPages` in `src/content/navigation.js` |
 
@@ -49,6 +51,11 @@ The API token never reaches the browser or GitHub; it is stored as an encrypted 
 setting and used only inside the function.
 
 ## One-time setup
+
+**Status: done (2026-12-07).** Access app `pshivak stats` (policy `Only me`), team domain
+`twilight-sun-3d23.cloudflareaccess.com`, API token `pshivak stats (read-only)` with
+Account Analytics: Read, and the four Pages settings are in place. The steps are kept below
+for reference (e.g. if the token is rotated).
 
 Until these steps are done the page shows "Stats aren't set up yet" and the endpoint returns
 nothing (it refuses to answer without its settings and a valid sign-in).
@@ -118,6 +125,11 @@ Notes:
 
 - Performance data comes from real visitors' browsers (Cloudflare reports times in microseconds;
   the page shows ms / s). Few visits means few samples, so early numbers can be noisy.
+- The map uses fixed bins (1–2, 3–9, 10–29, 30–99, 100+ visits). Very small countries
+  (e.g. Singapore, Hong Kong) aren't drawn at this map's detail; they're named under the map.
+- Lists are sorted by visits. Countries show full names; your own site (clicks between your
+  pages) is left out of Referrers.
+- Headless Chrome (automated site checks, e.g. screenshot tests) is excluded from all counts.
 - "Visits" are Cloudflare Web Analytics visits (a page view arriving from another site or
   typed directly); bots are excluded and no cookies are used. Times are UTC.
 - The free Web Analytics plan keeps about 6 months of data; the page shows up to 30 days.

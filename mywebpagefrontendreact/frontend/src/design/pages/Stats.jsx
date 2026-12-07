@@ -1,4 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+
+// The map and its world data load only when this page shows stats.
+const WorldMap = lazy(() => import('../components/WorldMap'));
 
 // Private visitor statistics (pshivak.com/stats), from Cloudflare Web Analytics via
 // functions/api/stats.js. Protected by Cloudflare Access; see docs/stats-page.md.
@@ -270,8 +273,13 @@ export default function Stats() {
           <Performance perf={data.performance} />
 
           <h2 className="stats-section-title">Where visitors come from and what they use</h2>
+          {data.countries.length > 0 && (
+            <Suspense fallback={<div className="stats-card stats-map stats-empty">Loading map…</div>}>
+              <WorldMap countries={data.countries} />
+            </Suspense>
+          )}
           <div className="stats-grid">
-            <RankedList title="Countries" rows={data.countries} />
+            <RankedList title="Countries" rows={data.countries.slice(0, 10)} />
             <RankedList title="Referrers" rows={data.referrers} emptyName="Direct / none" />
             <RankedList title="Pages" rows={data.pages} />
             <RankedList title="Devices" rows={data.devices} />

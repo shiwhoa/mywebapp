@@ -20,7 +20,7 @@ src/
     faq.js              Q&A for AI assistants, published only in llms.txt (pulls facts from the other files)
   design/               How the site looks. Imports content and renders it.
     App.jsx             MUI theme and routes (one route per page in content/navigation.js)
-    components/         Layout (header, nav, page headings), RichText
+    components/         Layout (header, nav, page headings), RichText, WorldMap (stats page)
     pages/              One component per page; no hard-coded text
     styles/             App.css, index.css
     seo.js              Builds each page's <head> tags and Schema.org JSON-LD from content

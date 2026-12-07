@@ -58,9 +58,10 @@ async function accessUser(request, env) {
 
 // The filter is written inline (not as a typed GraphQL variable) so the query doesn't depend
 // on Cloudflare's internal input-type names. Values are ISO dates and a hex site tag only.
-function filterLiteral(since, until, siteTag) {
+function filterLiteral(since, until, siteTag, excludeBots = true) {
   const parts = [`{ datetime_geq: "${since}", datetime_leq: "${until}" }`];
   if (siteTag && /^[0-9a-f]{16,64}$/i.test(siteTag)) parts.push(`{ siteTag: "${siteTag}" }`);
+  if (excludeBots) parts.push(...EXCLUDE_BROWSERS.map((b) => `{ userAgentBrowser_neq: "${b}" }`));
   return `{ AND: [${parts.join(', ')}] }`;
 }
 
@@ -72,7 +73,7 @@ function trafficQuery(filter, byHour) {
     viewer { accounts(filter: { accountTag: $account }) {
       total: rumPageloadEventsAdaptiveGroups(filter: ${filter}, limit: 1) { count sum { visits } }
       series: rumPageloadEventsAdaptiveGroups(filter: ${filter}, limit: 1000, orderBy: [${time}_ASC]) { count sum { visits } dimensions { ${time} } }
-      ${group('countries', 'countryName')}
+      ${group('countries', 'countryName', 200)}
       ${group('referrers', 'refererHost')}
       ${group('pages', 'requestPath')}
       ${group('browsers', 'userAgentBrowser', 8)}
@@ -115,8 +116,38 @@ async function graphql(env, query) {
   return result.data?.viewer?.accounts?.[0] || {};
 }
 
-const rows = (groups, dimension) =>
-  (groups || []).map((g) => ({ name: g.dimensions[dimension] || '', views: g.count, visits: g.sum.visits }));
+// Rows sorted by visits (what the lists show), with readable names.
+const rows = (groups, dimension, rename = (n) => n, drop = () => false) =>
+  (groups || [])
+    .map((g) => ({ name: g.dimensions[dimension] || '', views: g.count, visits: g.sum.visits }))
+    .filter((r) => !drop(r.name))
+    .map((r) => ({ ...r, name: r.name && rename(r.name), ...(rename === countryName ? { code: r.name } : {}) }))
+    .sort((a, b) => b.visits - a.visits || b.views - a.views);
+
+let regionNames;
+const countryName = (code) => {
+  try {
+    regionNames ||= new Intl.DisplayNames(['en'], { type: 'region' });
+    return (/^[A-Z]{2}$/.test(code) && regionNames.of(code)) || code;
+  } catch {
+    return code;
+  }
+};
+
+const NAMES = {
+  ChromeMobile: 'Chrome (mobile)', MobileSafari: 'Safari (mobile)', ChromeMobileiOS: 'Chrome (iPhone)',
+  EdgeMobile: 'Edge (mobile)', FirefoxMobile: 'Firefox (mobile)', SamsungInternet: 'Samsung Internet',
+  MacOSX: 'macOS', ChromeOS: 'ChromeOS',
+  desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet',
+  'com.google.android.googlequicksearchbox': 'Google app (Android)', 'com.linkedin.android': 'LinkedIn app (Android)'
+};
+const friendly = (n) => NAMES[n] || n;
+
+// Clicks between your own pages are not "how visitors found you".
+const ownSite = (host) => /(^|\.)pshivak\.com$/i.test(host) || /\.pages\.dev$/i.test(host);
+
+// Automated test browsers (e.g. site checks run with headless Chrome) are excluded from every count.
+const EXCLUDE_BROWSERS = ['ChromeHeadless', 'HeadlessChrome'];
 
 const micros = (v) => (typeof v === 'number' && v >= 0 ? v : null);
 
@@ -161,13 +192,17 @@ export async function onRequestGet({ request, env }) {
   const days = Math.min(Math.max(parseInt(new URL(request.url).searchParams.get('days'), 10) || 7, 1), 30);
   const until = new Date();
   const since = new Date(until.getTime() - days * 24 * 3600 * 1000);
-  const filter = filterLiteral(since.toISOString(), until.toISOString(), env.CF_SITE_TAG);
   const byHour = days <= 2;
+  const load = (excludeBots) => {
+    const filter = filterLiteral(since.toISOString(), until.toISOString(), env.CF_SITE_TAG, excludeBots);
+    return Promise.all([graphql(env, trafficQuery(filter, byHour)), performance(env, filter)]);
+  };
 
   let a;
   let perf;
   try {
-    [a, perf] = await Promise.all([graphql(env, trafficQuery(filter, byHour)), performance(env, filter)]);
+    // If Cloudflare ever rejects the test-browser exclusion, fall back to unfiltered numbers.
+    [a, perf] = await load(true).catch(() => load(false));
   } catch (e) {
     return json({ error: 'analytics_api', details: e.details || [String(e.message)], status: e.status }, 502);
   }
@@ -180,12 +215,12 @@ export async function onRequestGet({ request, env }) {
     granularity: byHour ? 'hour' : 'day',
     totals: { views: total?.count || 0, visits: total?.sum?.visits || 0 },
     series: (a.series || []).map((g) => ({ t: g.dimensions.datetimeHour || g.dimensions.date, views: g.count, visits: g.sum.visits })),
-    countries: rows(a.countries, 'countryName'),
-    referrers: rows(a.referrers, 'refererHost'),
+    countries: rows(a.countries, 'countryName', countryName),
+    referrers: rows(a.referrers, 'refererHost', friendly, ownSite),
     pages: rows(a.pages, 'requestPath'),
-    browsers: rows(a.browsers, 'userAgentBrowser'),
-    os: rows(a.os, 'userAgentOS'),
-    devices: rows(a.devices, 'deviceType'),
+    browsers: rows(a.browsers, 'userAgentBrowser', friendly, (n) => EXCLUDE_BROWSERS.includes(n)),
+    os: rows(a.os, 'userAgentOS', friendly),
+    devices: rows(a.devices, 'deviceType', friendly),
     performance: perf
   });
 }

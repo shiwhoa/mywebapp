@@ -9,6 +9,12 @@
   /* Bars on the stats page (validated for contrast and lightness on each surface). */
   --chart-color: #2457A6;
   --chart-track: #EEF2F6;
+  /* Visitor map: one-hue sequential ramp, light -> dark = few -> many visits. */
+  --map-0: #B6D5F8;
+  --map-1: #84B9F3;
+  --map-2: #338CED;
+  --map-3: #1B64BE;
+  --map-4: #0E3D7E;
   --header-height: 72px;
 }
 
@@ -22,6 +28,12 @@
   --border-color: #374151;
   --chart-color: #5F95F0;
   --chart-track: #2B3646;
+  /* Dark mode flips the anchor: few visits sit near the surface, many are brightest. */
+  --map-0: #1757AC;
+  --map-1: #2370CD;
+  --map-2: #338CED;
+  --map-3: #6AABF1;
+  --map-4: #B6D5F8;
 }
 
 * { box-sizing: border-box; }
@@ -683,6 +695,49 @@ button, input, textarea { font: inherit; }
 .stats-col:first-child .stats-tooltip { left: 0; transform: none; }
 .stats-tooltip.is-left { left: auto; right: 0; transform: none; }
 .stats-tooltip strong { color: var(--text-color); }
+
+/* Visitor map */
+.stats-map { margin-bottom: 16px; }
+.stats-map-plot { position: relative; margin-top: 8px; }
+.stats-map-plot svg { display: block; width: 100%; height: auto; }
+.stats-map-country {
+  fill: var(--chart-track);
+  stroke: var(--surface-color);
+  stroke-width: 0.6;
+  outline: none;
+}
+.stats-map-country.is-bin-0 { fill: var(--map-0); }
+.stats-map-country.is-bin-1 { fill: var(--map-1); }
+.stats-map-country.is-bin-2 { fill: var(--map-2); }
+.stats-map-country.is-bin-3 { fill: var(--map-3); }
+.stats-map-country.is-bin-4 { fill: var(--map-4); }
+.stats-map-country.is-active,
+.stats-map-country:focus-visible { stroke: var(--text-color); stroke-width: 1.5; }
+.stats-map-tooltip { bottom: auto; transform: translate(14px, -50%); }
+.stats-map-tooltip.is-left { right: auto; transform: translate(calc(-100% - 14px), -50%); }
+.stats-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+  color: var(--muted-text);
+  font-size: 0.8rem;
+}
+.stats-map-legend-title { color: var(--text-color); font-weight: 600; }
+.stats-map-key { display: inline-flex; align-items: center; gap: 6px; }
+.stats-map-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--chart-track);
+  box-shadow: inset 0 0 0 1px var(--border-color);
+}
+.stats-map-swatch.is-bin-0 { background: var(--map-0); }
+.stats-map-swatch.is-bin-1 { background: var(--map-1); }
+.stats-map-swatch.is-bin-2 { background: var(--map-2); }
+.stats-map-swatch.is-bin-3 { background: var(--map-3); }
+.stats-map-swatch.is-bin-4 { background: var(--map-4); }
 
 .stats-xaxis {
   display: flex;
