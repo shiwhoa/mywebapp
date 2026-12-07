@@ -11,13 +11,13 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import { brandName } from '../../content/profile';
-import { homePage, pages } from '../../content/navigation';
+import { hiddenPages, homePage, pages } from '../../content/navigation';
 import { pageTitle } from '../seo';
 
 const navigationItems = pages.map(({ path, label }) => [`/${path}`, label]);
 
 const routeTitles = Object.fromEntries(
-  pages.map(({ path, title }) => [`/${path}`, title])
+  [...pages, ...hiddenPages].map(({ path, title }) => [`/${path}`, title])
 );
 routeTitles['/'] = routeTitles[`/${homePage}`];
 

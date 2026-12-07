@@ -1,5 +1,7 @@
-# Allow all crawlers (search engines and AI search) to read the whole site.
+# Allow all crawlers (search engines and AI search) to read the site, except the private stats page.
 User-agent: *
 Allow: /
+Disallow: /stats
+Disallow: /api/
 
 Sitemap: https://pshivak.com/sitemap.xml

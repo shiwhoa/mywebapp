@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const ssrDir = path.join(root, 'dist-ssr');
 
-const { render, headTags, homePage, llmsText, pages, siteUrl } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
+const { render, headTags, hiddenPages, homePage, llmsText, pages, siteUrl } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.js')).href);
 
 const template = await readFile(path.join(dist, 'index.html'), 'utf-8');
 if (!template.includes('<div id="root"></div>')) {
@@ -41,6 +41,11 @@ for (const { path: pagePath } of pages) {
   await writeFile(path.join(dist, `${pagePath}.html`), html);
   written.push(pagePath);
   if (pagePath === homePage) await writeFile(path.join(dist, 'index.html'), html);
+}
+
+// Private pages (e.g. /stats): prerendered with "noindex", never added to the sitemap.
+for (const { path: pagePath } of hiddenPages) {
+  await writeFile(path.join(dist, `${pagePath}.html`), pageHtml(pagePath));
 }
 
 // Sitemap: every page, with today's date as "last modified".

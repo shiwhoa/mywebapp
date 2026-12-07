@@ -9,6 +9,7 @@ import TechnicalSkills from './pages/TechnicalSkills';
 import Certifications from './pages/Certifications';
 import ResumeStatic from './pages/ResumeStatic';
 import Contact from './pages/Contact';
+import Stats from './pages/Stats';
 import { homePage, pages } from '../content/navigation';
 import './styles/App.css';
 
@@ -56,6 +57,7 @@ function App({ Router = BrowserRouter, routerProps = {} }) {
               const Page = pageComponents[path];
               return <Route key={path} path={path} element={<Suspense fallback={<ResumeStatic />}><Page /></Suspense>} />;
             })}
+            <Route path="stats" element={<Stats />} />
             <Route path="*" element={<Navigate to={`/${homePage}`} replace />} />
           </Route>
         </Routes>

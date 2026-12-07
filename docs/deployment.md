@@ -105,6 +105,13 @@ flowchart TD
   If you replace an image under the same file name, visitors may see the old one for a few hours;
   give the new image a new name to avoid that.
 
+## Pages Functions
+
+Files in `mywebpagefrontendreact/frontend/functions/` are deployed with the site as
+Cloudflare Pages Functions (server-side code at the edge). The only one is
+`functions/api/stats.js`, which serves the private stats page; its settings (API token, Access
+details) are encrypted variables in the Pages project. See [stats-page.md](stats-page.md).
+
 ## How the scripts confirm a deploy
 
 The scripts in `mywebpagefrontendreact/frontend/scripts/` push to GitHub and then poll the live site:

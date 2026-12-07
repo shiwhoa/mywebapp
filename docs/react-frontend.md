@@ -26,6 +26,8 @@ src/
     seo.js              Builds each page's <head> tags and Schema.org JSON-LD from content
   index.jsx             Browser entry point
   entry-server.jsx      Build-time entry used to prerender pages (not shipped to browsers)
+functions/
+  api/stats.js          Cloudflare Pages Function behind the private /stats page (docs/stats-page.md)
 ```
 
 - In content text, wrap words in `**double asterisks**` to make them bold (rendered by `design/components/RichText.jsx`).
@@ -61,6 +63,7 @@ React Router 6 provides client-side navigation.
 | `/resume` | `Resume.jsx` | Résumé PDF rendered with react-pdf, one page at a time, with download button |
 | `/contact` | `Contact.jsx` | Contact details, Formspree form, and GitHub/LinkedIn/Website buttons |
 | `/certifications` | `Certifications.jsx` | Certifications and awards |
+| `/stats` | `Stats.jsx` | Private visitor stats (not in the menu; Cloudflare Access) — see [stats-page.md](stats-page.md) |
 | Unknown route | `App` redirect | Redirects to `/about` |
 
 ## MUI usage

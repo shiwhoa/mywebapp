@@ -1,7 +1,7 @@
 // Builds each page's <head> tags for search engines, AI crawlers and link previews,
 // from the text in content/seo.js plus the rest of content/. Used at build time by
 // scripts/prerender.mjs (and pageTitle() also by Layout to set the browser-tab title).
-import { homePage, pages } from '../content/navigation';
+import { hiddenPages, homePage, pages } from '../content/navigation';
 import { contact, socialLinks } from '../content/profile';
 import { description, pageDescriptions, person, siteName, siteUrl } from '../content/seo';
 import { experience } from '../content/experience';
@@ -15,8 +15,10 @@ const firstPart = (text) => text.split(',')[0].trim();
 // Social links other than this website itself (GitHub, LinkedIn...).
 const externalProfiles = () => socialLinks.filter((l) => !l.href.includes(new URL(siteUrl).hostname));
 
+export const isHidden = (path) => hiddenPages.some((p) => p.path === path);
+
 export function pageTitle(path) {
-  const page = pages.find((p) => p.path === path);
+  const page = [...pages, ...hiddenPages].find((p) => p.path === path);
   return !page || path === homePage ? siteName : `${page.title} · ${siteName}`;
 }
 
@@ -72,6 +74,10 @@ const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;
 // All <head> tags for one page, as an HTML string.
 export function headTags(path) {
   const title = pageTitle(path);
+  // Private pages: just a title and "don't index"; no description, canonical, previews or structured data.
+  if (isHidden(path)) {
+    return [`<title>${escapeAttr(title)}</title>`, '<meta name="robots" content="noindex, nofollow" />'].join('\n    ');
+  }
   const desc = pageDescriptions[path] || description;
   const url = pageUrl(path);
   const image = siteUrl + person.image;
@@ -141,4 +147,4 @@ export function llmsText() {
   return lines.join('\n').replace(/\*\*/g, '');
 }
 
-export { pages, homePage };
+export { pages, homePage, hiddenPages };

@@ -12,5 +12,12 @@ export const pages = [
   { path: 'contact', label: 'Contact', title: 'Contact' }
 ];
 
+// Private pages: not in the menu or sitemap, and search engines are told not to index them.
+// pshivak.com/stats shows visitor statistics; it must be protected with Cloudflare Access
+// (see docs/stats-page.md).
+export const hiddenPages = [
+  { path: 'stats', title: 'Site stats' }
+];
+
 // Page shown at pshivak.com/ and for unknown addresses.
 export const homePage = 'about';

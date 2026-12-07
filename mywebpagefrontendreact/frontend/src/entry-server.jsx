@@ -8,10 +8,10 @@ import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
 import createEmotionServer from '@emotion/server/create-instance';
 import App from './design/App';
-import { headTags, homePage, llmsText, pages } from './design/seo';
+import { headTags, hiddenPages, homePage, llmsText, pages } from './design/seo';
 import { siteUrl } from './content/seo';
 
-export { headTags, homePage, llmsText, pages, siteUrl };
+export { headTags, hiddenPages, homePage, llmsText, pages, siteUrl };
 
 export function render(url) {
   // Same key as Emotion's default browser cache ("css"), so the browser reuses these styles.

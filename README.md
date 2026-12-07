@@ -47,6 +47,11 @@ The production output is written to `dist/`. The build also prerenders every pag
 `dist/<page>.html` and generates `dist/sitemap.xml`, so search engines see full content
 (see [docs/react-frontend.md](docs/react-frontend.md#prerendering-seo)).
 
+## Visitor stats
+
+Private visitor statistics at https://pshivak.com/stats (Cloudflare Web Analytics, behind
+Cloudflare Access so only you can open it). Setup and how it works: [docs/stats-page.md](docs/stats-page.md).
+
 ## Search engines (SEO)
 
 - Search/link-preview text (descriptions, job title, topics) lives in
